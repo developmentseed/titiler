@@ -1,7 +1,11 @@
 name: Upstream
 
-# Only on pushes to main, tags, or workflow dispatches
+# Run on xarray changes, weekly, and manual dispatches
 on:
+  pull_request:
+    paths:
+      - 'src/titiler/xarray/**'
+      - '.github/workflows/upstream.yml'
   push:
     branches:
     - main
@@ -9,6 +13,8 @@ on:
     paths:
       # Only run test and docker publish if some code have changed
       - 'src/titiler/xarray/**'
+  schedule:
+    - cron: '0 0 * * 1'
   workflow_dispatch:
 
 jobs:
