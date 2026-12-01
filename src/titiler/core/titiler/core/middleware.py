@@ -1,13 +1,15 @@
-"""Titiler middlewares."""
+"""Titiler middlewares, and the JSON formatter for their log records."""
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import time
 from dataclasses import dataclass, field
 from urllib.parse import urlencode
 
+import numpy as np
 from starlette.datastructures import MutableHeaders
 from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -150,6 +152,77 @@ class LoggerMiddleware:
         )
         if exception:
             raise exception
+
+
+# Attributes every LogRecord has. Anything else came from `extra=` or from a
+# record factory such as OpenTelemetry's LoggingInstrumentor.
+_RECORD_ATTRS = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {
+    "asctime",
+    "message",
+}
+
+
+# The Python type for each numpy dtype kind that JSON writes as a bool or a number.
+_PY_TYPE_BY_KIND = {"b": bool, "i": int, "u": int, "f": float}
+
+
+def _json_default(value: object) -> object:
+    """Return a numpy bool or number as its Python value, or else its string form."""
+    if isinstance(value, np.generic) and value.dtype.kind in _PY_TYPE_BY_KIND:
+        return _PY_TYPE_BY_KIND[value.dtype.kind](value)
+
+    return str(value)
+
+
+# The JSON options every call in JSONFormatter shares. `allow_nan=False` makes NaN
+# and infinity raise, instead of writing tokens that are not valid JSON.
+_RECORD_ENCODER = json.JSONEncoder(default=_json_default, allow_nan=False)
+
+
+class JSONFormatter(logging.Formatter):
+    """Render a log record and its extra fields as one JSON line."""
+
+    # These override the logging.Formatter defaults that formatTime reads, so that
+    # "asctime" is ISO 8601 UTC, e.g., "2026-12-01T16:53:52.584Z". `staticmethod`
+    # tells type checkers that `gmtime` takes no `self`.
+    converter = staticmethod(time.gmtime)
+    default_time_format = "%Y-%m-%dT%H:%M:%S"
+    default_msec_format = "%s.%03dZ"
+
+    def format(self, record: logging.LogRecord) -> str:
+        """Format the record as JSON."""
+        # The formatter's own keys are LogRecord attribute names, which
+        # `_RECORD_ATTRS` keeps out of the extra fields, so the two never collide.
+        data = {
+            "asctime": self.formatTime(record, self.datefmt),
+            "levelname": record.levelname,
+            "name": record.name,
+            "message": record.getMessage(),
+            **{k: v for k, v in vars(record).items() if k not in _RECORD_ATTRS},
+        }
+
+        if record.exc_info:
+            data["exc_text"] = self.formatException(record.exc_info)
+
+        if record.stack_info:
+            data["stack_info"] = self.formatStack(record.stack_info)
+
+        try:
+            return _RECORD_ENCODER.encode(data)
+        except (TypeError, ValueError):
+            # Some extra field cannot be encoded as JSON (e.g., NaN or a dict with a
+            # non-string key). Write each such field as a string, and keep the rest.
+            return _RECORD_ENCODER.encode({k: _json_value(v) for k, v in data.items()})
+
+
+def _json_value(value: object) -> object:
+    """Return the value if JSON can encode it, otherwise its string form."""
+    try:
+        _RECORD_ENCODER.encode(value)
+    except (TypeError, ValueError):
+        return str(value)
+
+    return value
 
 
 @dataclass(frozen=True)
