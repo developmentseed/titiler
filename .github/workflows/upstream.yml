@@ -1,6 +1,7 @@
 name: Upstream
 
-# Only on pushes to main, tags, or workflow dispatches
+# A pull request runs this workflow only when it changes the workflow, so a
+# failure caused by an upstream release does not show up on unrelated pull requests.
 on:
   push:
     branches:
@@ -9,6 +10,13 @@ on:
     paths:
       # Only run test and docker publish if some code have changed
       - 'src/titiler/xarray/**'
+  pull_request:
+    paths:
+      - '.github/workflows/upstream.yml'
+  schedule:
+    # Weekly, to catch upstream releases between pushes to main. Off the top of
+    # the hour, when GitHub may delay or drop scheduled runs.
+    - cron: '17 6 * * 1'
   workflow_dispatch:
 
 jobs:
