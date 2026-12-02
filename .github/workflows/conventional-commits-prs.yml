@@ -10,6 +10,12 @@ on:
 
 permissions: {}
 
+# A newer run for the same PR cancels the older one, so the check reflects
+# the latest title.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-pr-title:
     name: Validate PR title
