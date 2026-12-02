@@ -549,9 +549,9 @@ def test_TilerFactory():
     )
 
     assert response.status_code == 422
-    assert response.json() == {
-        "detail": "Feature has a null 'geometry'; this endpoint needs a geometry."
-    }
+    assert response.json()["detail"][0]["msg"] == (
+        "Value error, Feature has a null 'geometry'; this endpoint needs a geometry."
+    )
 
     response = client.post(
         f"/statistics?url={DATA_DIR}/cog.tif",
@@ -559,10 +559,10 @@ def test_TilerFactory():
     )
 
     assert response.status_code == 422
-    assert response.json() == {
-        "detail": "features[1] has a null 'geometry'; "
+    assert response.json()["detail"][0]["msg"] == (
+        "Value error, features[1] has a null 'geometry'; "
         "this endpoint needs a geometry for every feature."
-    }
+    )
 
     response = client.post(
         f"/statistics?url={DATA_DIR}/cog.tif&bidx=1&bidx=1&bidx=1", json=feature

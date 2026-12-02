@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal, cast
 
 import numpy
-from fastapi import HTTPException, Query
+from fastapi import Body, HTTPException, Query
+from geojson_pydantic.features import Feature, FeatureCollection
 from pydantic import AfterValidator, BeforeValidator, Field
 from pydantic.types import StringConstraints
 from rasterio.crs import CRS
@@ -19,12 +20,25 @@ from starlette.requests import Request
 from titiler.core.resources.enums import ImageType, MediaType
 from titiler.core.utils import accept_media_type
 from titiler.core.validation import (
+    require_geojson_geometries,
     separated_parseable_floats_regex,
     validate_bbox,
     validate_color_formula,
     validate_crs,
     validate_rescale,
 )
+
+GeoJSONBody = Annotated[
+    FeatureCollection | Feature,
+    Body(description="GeoJSON Feature or FeatureCollection."),
+    AfterValidator(require_geojson_geometries),
+]
+
+FeatureBody = Annotated[
+    Feature,
+    Body(description="GeoJSON Feature."),
+    AfterValidator(require_geojson_geometries),
+]
 
 
 def create_colormap_dependency(cmap: ColorMaps) -> Callable:
