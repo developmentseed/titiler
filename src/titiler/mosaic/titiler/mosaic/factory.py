@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 
 import rasterio
 from attrs import define, field
-from fastapi import Body, Depends, HTTPException, Path, Query
+from fastapi import Depends, HTTPException, Path, Query
 from geojson_pydantic.features import Feature, FeatureCollection
 from geojson_pydantic.geometries import Polygon
 from morecantile import tms as morecantile_tms
@@ -38,6 +38,8 @@ from titiler.core.dependencies import (
     DatasetParams,
     DefaultDependency,
     DstCRSParams,
+    FeatureBody,
+    GeoJSONBody,
     HistogramParams,
     ImageRenderingParams,
     OGCMapsParams,
@@ -963,10 +965,7 @@ class MosaicTilerFactory(BaseFactory):
             operation_id=f"{self.operation_prefix}postStatisticsForGeoJSON",
         )
         def geojson_statistics(
-            geojson: Annotated[
-                FeatureCollection | Feature,
-                Body(description="GeoJSON Feature or FeatureCollection."),
-            ],
+            geojson: GeoJSONBody,
             src_path=Depends(self.path_dependency),
             backend_params=Depends(self.backend_dependency),
             reader_params=Depends(self.reader_dependency),
@@ -1160,7 +1159,7 @@ class MosaicTilerFactory(BaseFactory):
             **img_endpoint_params,
         )
         def feature_image(
-            geojson: Annotated[Feature, Body(description="GeoJSON Feature.")],
+            geojson: FeatureBody,
             src_path=Depends(self.path_dependency),
             format: Annotated[
                 ImageType | None,

@@ -4,6 +4,7 @@ import re
 from json import JSONDecodeError, loads
 
 from color_operations import parse_operations as parse_color_formula
+from geojson_pydantic.features import Feature, FeatureCollection
 from rasterio.crs import CRS
 
 
@@ -113,6 +114,27 @@ def validate_bbox(bbox_str: str | None) -> str | None:
     ):
         return bbox_str
     raise ValueError("invalid bbox content")
+
+
+def require_geojson_geometries(
+    geojson: Feature | FeatureCollection,
+) -> Feature | FeatureCollection:
+    """Reject a GeoJSON body in which a Feature has a null geometry."""
+    if isinstance(geojson, Feature):
+        if geojson.geometry is None:
+            raise ValueError(
+                "Feature has a null 'geometry'; this endpoint needs a geometry."
+            )
+        return geojson
+
+    for i, feature in enumerate(geojson.features):
+        if feature.geometry is None:
+            raise ValueError(
+                f"features[{i}] has a null 'geometry'; "
+                "this endpoint needs a geometry for every feature.",
+            )
+
+    return geojson
 
 
 def separated_parseable_floats_regex(count: int, separator: str = ",") -> str:

@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 import rasterio
 from attrs import define
-from fastapi import Body, Depends, Query
+from fastapi import Depends, Query
 from geojson_pydantic.features import Feature, FeatureCollection
 from rio_tiler.constants import WGS84_CRS
 from rio_tiler.io import XarrayReader
@@ -21,6 +21,7 @@ from titiler.core.dependencies import (
     DatasetPathParams,
     DefaultDependency,
     DstCRSParams,
+    GeoJSONBody,
     HistogramParams,
     StatisticsParams,
 )
@@ -179,10 +180,7 @@ class TilerFactory(BaseTilerFactory):
             operation_id=f"{self.operation_prefix}postStatisticsForGeoJSON",
         )
         def geojson_statistics(
-            geojson: Annotated[
-                FeatureCollection | Feature,
-                Body(description="GeoJSON Feature or FeatureCollection."),
-            ],
+            geojson: GeoJSONBody,
             src_path=Depends(self.path_dependency),
             reader_params=Depends(self.reader_dependency),
             coord_crs=Depends(CoordCRSParams),

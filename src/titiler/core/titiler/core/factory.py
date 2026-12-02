@@ -14,7 +14,7 @@ import jinja2
 import numpy
 import rasterio
 from attrs import define, field
-from fastapi import APIRouter, Body, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 from fastapi.dependencies.utils import get_parameterless_sub_dependant
 from fastapi.params import Depends as DependsFunc
 from geojson_pydantic.features import Feature, FeatureCollection
@@ -55,6 +55,8 @@ from titiler.core.dependencies import (
     DatasetPathParams,
     DefaultDependency,
     DstCRSParams,
+    FeatureBody,
+    GeoJSONBody,
     HistogramParams,
     ImageRenderingParams,
     OGCMapsParams,
@@ -504,10 +506,7 @@ class TilerFactory(BaseFactory):
             operation_id=f"{self.operation_prefix}postStatisticsForGeoJSON",
         )
         def geojson_statistics(
-            geojson: Annotated[
-                FeatureCollection | Feature,
-                Body(description="GeoJSON Feature or FeatureCollection."),
-            ],
+            geojson: GeoJSONBody,
             src_path=Depends(self.path_dependency),
             reader_params=Depends(self.reader_dependency),
             coord_crs=Depends(CoordCRSParams),
@@ -1340,7 +1339,7 @@ class TilerFactory(BaseFactory):
             **img_endpoint_params,
         )
         def feature_image(
-            geojson: Annotated[Feature, Body(description="GeoJSON Feature.")],
+            geojson: FeatureBody,
             format: Annotated[
                 ImageType | None,
                 Field(
@@ -1703,10 +1702,7 @@ class MultiBaseTilerFactory(TilerFactory):
             operation_id=f"{self.operation_prefix}postStatisticsForGeoJSON",
         )
         def geojson_statistics(
-            geojson: Annotated[
-                FeatureCollection | Feature,
-                Body(description="GeoJSON Feature or FeatureCollection."),
-            ],
+            geojson: GeoJSONBody,
             src_path=Depends(self.path_dependency),
             reader_params=Depends(self.reader_dependency),
             layer_params=Depends(self.layer_dependency),
