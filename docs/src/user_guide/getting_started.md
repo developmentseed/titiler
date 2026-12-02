@@ -326,7 +326,7 @@ The default application can be customized using environment variables defined in
 - `CORS_ALLOW_METHODS` (str, `,` delimited methods): allowed CORS methods. Defaults to `GET`.
 - `CACHECONTROL` (str): Cache control header to add to responses. Defaults to `"public, max-age=3600"`.
 - `ROOT_PATH` (str): path behind proxy.
-- `DEBUG` (str): adds `LoggerMiddleware` and `TotalTimeMiddleware` in the middleware stack.
+- `DEBUG` (str): adds `LoggerMiddleware` and `TotalTimeMiddleware` in the middleware stack, and writes TiTiler's logs to stdout as JSON lines.
 - `DISABLE_COG` (bool): disable `/cog` endpoints.
 - `DISABLE_STAC` (bool): disable `/stac` endpoints.
 - `DISABLE_MOSAIC` (bool): disable `/mosaic` endpoints.

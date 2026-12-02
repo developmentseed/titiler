@@ -1,6 +1,5 @@
 """titiler app."""
 
-import json
 import logging
 from logging import config as log_config
 from typing import Annotated, Literal
@@ -30,6 +29,7 @@ from titiler.core.factory import (
 )
 from titiler.core.middleware import (
     CacheControlMiddleware,
+    JSONFormatter,
     LoggerMiddleware,
     LowerCaseQueryStringMiddleware,
     TotalTimeMiddleware,
@@ -294,44 +294,19 @@ if api_settings.debug:
         {
             "version": 1,
             "disable_existing_loggers": False,
-            "formatters": {
-                "detailed": {
-                    "format": "%(asctime)s - %(levelname)s - %(name)s - %(message)s"
-                },
-                "request": {
-                    "format": (
-                        "%(asctime)s - %(levelname)s - %(name)s - %(message)s "
-                        + json.dumps(
-                            {
-                                k: f"%({k})s"
-                                for k in [
-                                    "http.method",
-                                    "http.referer",
-                                    "http.request.header.origin",
-                                    "http.route",
-                                    "http.target",
-                                    "http.request.header.content-length",
-                                    "http.request.header.accept-encoding",
-                                    "http.request.header.origin",
-                                    "titiler.path_params",
-                                    "titiler.query_params",
-                                ]
-                            }
-                        )
-                    ),
-                },
-            },
+            # "()" makes dictConfig call JSONFormatter to build the formatter.
+            "formatters": {"json": {"()": JSONFormatter}},
             "handlers": {
                 "console_detailed": {
                     "class": "logging.StreamHandler",
                     "level": "WARNING",
-                    "formatter": "detailed",
+                    "formatter": "json",
                     "stream": "ext://sys.stdout",
                 },
                 "console_request": {
                     "class": "logging.StreamHandler",
                     "level": "DEBUG",
-                    "formatter": "request",
+                    "formatter": "json",
                     "stream": "ext://sys.stdout",
                 },
             },
