@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796197592517,
+  "lastUpdate": 1796201406843,
   "repoUrl": "https://github.com/developmentseed/titiler",
   "entries": {
     "TiTiler performance Benchmarks": [
@@ -31456,6 +31456,70 @@ window.BENCHMARK_DATA = {
           {
             "name": "WGS1984Quad longest_transaction",
             "value": 0.04,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "287273626+draarivpatel-ui@users.noreply.github.com",
+            "name": "Aariv Patel",
+            "username": "draarivpatel-ui"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0c476807ad7dfdf137529e7450502cce3527cbf5",
+          "message": "fix: reject null feature geometries (#1578)\n\nCo-authored-by: Chuck Daniels <chuck@developmentseed.org>",
+          "timestamp": "2026-12-02T09:48:22+01:00",
+          "tree_id": "bcbb07a5297f27d399f205b6745b26e10d8eeaaf",
+          "url": "https://github.com/developmentseed/titiler/commit/0c476807ad7dfdf137529e7450502cce3527cbf5"
+        },
+        "date": 1796201405563,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "WebMercator elapsed_time",
+            "value": 1.91,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator data_transferred",
+            "value": 5.29,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WebMercator response_time",
+            "value": 0.0191,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator longest_transaction",
+            "value": 0.13,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad elapsed_time",
+            "value": 2.6,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad data_transferred",
+            "value": 5.34,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WGS1984Quad response_time",
+            "value": 0.026000000000000002,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad longest_transaction",
+            "value": 0.03,
             "unit": "s"
           }
         ]
