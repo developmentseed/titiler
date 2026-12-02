@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 2.5.0 (2026-12-02)
+
+## What's Changed
+* feat: write debug logs as JSON lines by @chuckwondo in https://github.com/developmentseed/titiler/pull/1593
+* fix: return empty mosaic statistics instead of 204 for features without assets by @agustin18 in https://github.com/developmentseed/titiler/pull/1579
+* fix: show the service name in telemetry log lines by @chuckwondo in https://github.com/developmentseed/titiler/pull/1581
+* fix(helm): honor terminationGracePeriodSeconds by @chuckwondo in https://github.com/developmentseed/titiler/pull/1591
+* fix: reject null feature geometries by @draarivpatel-ui in https://github.com/developmentseed/titiler/pull/1578
+
+## New Contributors
+* @chuckwondo made their first contribution in https://github.com/developmentseed/titiler/pull/1573
+* @agustin18 made their first contribution in https://github.com/developmentseed/titiler/pull/1579
+* @draarivpatel-ui made their first contribution in https://github.com/developmentseed/titiler/pull/1578
+
+**Full Changelog**: https://github.com/developmentseed/titiler/compare/2.4.1...2.5.0
+
 ## 2.4.1 (2026-11-16)
 
 ## What's Changed
