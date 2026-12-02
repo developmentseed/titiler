@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+## 2.5.0 (2026-12-02)
+
+## What's Changed
+* ci: stop grouping Dependabot security updates by @lhoupert in https://github.com/developmentseed/titiler/pull/1569
+* chore(deps): bump the all group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1566
+* ci(deps): bump azure/setup-helm from 5.0.1 to 5.1.0 in the all group across 1 directory by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1567
+* chore(deps): bump the all group across 1 directory with 8 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1571
+* ci: lint commit messages after a force-push by @chuckwondo in https://github.com/developmentseed/titiler/pull/1573
+* ci: pass commit lint when a push adds no commits by @chuckwondo in https://github.com/developmentseed/titiler/pull/1575
+* docs: fix AI policy link in bug report template by @chuckwondo in https://github.com/developmentseed/titiler/pull/1576
+* fix: return empty mosaic statistics instead of 204 for features without assets by @agustin18 in https://github.com/developmentseed/titiler/pull/1579
+* fix: show the service name in telemetry log lines by @chuckwondo in https://github.com/developmentseed/titiler/pull/1581
+* ci: fail scripts/test when any package fails by @chuckwondo in https://github.com/developmentseed/titiler/pull/1583
+* ci: install the telemetry extra in the upstream tests by @chuckwondo in https://github.com/developmentseed/titiler/pull/1584
+* chore(deps): bump chainguard/wolfi-base from `7974283` to `5172a21` in /dockerfiles in the all group by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1587
+* ci(deps): bump the all group with 4 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1588
+* chore(deps): bump the all group with 3 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1589
+* fix(helm): honor terminationGracePeriodSeconds by @chuckwondo in https://github.com/developmentseed/titiler/pull/1591
+* feat: write debug logs as JSON lines by @chuckwondo in https://github.com/developmentseed/titiler/pull/1593
+* ci: run Upstream weekly and on PRs that change it by @chuckwondo in https://github.com/developmentseed/titiler/pull/1595
+* ci: make benchmark alerts meaningful by @agustin18 in https://github.com/developmentseed/titiler/pull/1596
+* ci: fix stale CI path filter and Scorecard comment by @chuckwondo in https://github.com/developmentseed/titiler/pull/1597
+* fix: reject null feature geometries by @draarivpatel-ui in https://github.com/developmentseed/titiler/pull/1578
+
+## New Contributors
+* @chuckwondo made their first contribution in https://github.com/developmentseed/titiler/pull/1573
+* @agustin18 made their first contribution in https://github.com/developmentseed/titiler/pull/1579
+* @draarivpatel-ui made their first contribution in https://github.com/developmentseed/titiler/pull/1578
+
+**Full Changelog**: https://github.com/developmentseed/titiler/compare/2.4.1...2.5.0
+
 ## 2.4.1 (2026-11-16)
 
 ## What's Changed
