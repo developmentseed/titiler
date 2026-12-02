@@ -7,7 +7,7 @@ on:
       - main
       - dev
   schedule:
-    # Weekly on Saturdays at 01:35 UTC (offset from other scheduled jobs)
+    # Weekly on Mondays at 07:30 UTC (offset from other scheduled jobs)
     - cron: "30 7 * * 1"
 
 concurrency:

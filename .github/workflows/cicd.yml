@@ -16,7 +16,7 @@ on:
       - '.pre-commit-config.yaml'
       - '.github/codecov.yml'
       - 'dockerfiles/**'
-      - '.github/workflows/ci.yml'
+      - '.github/workflows/cicd.yml'
       - 'uv.lock'
   pull_request:
   workflow_dispatch:
