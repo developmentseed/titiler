@@ -83,6 +83,9 @@ Common types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`.
 
 The `commitizen` pre-commit hook (installed in the `commit-msg` stage via `uv run pre-commit install`) validates each commit message locally. The same check runs in CI via the `Commitlint` GitHub Actions workflow on every push.
 
+A pull request's title must follow the same format, because a squash merge makes it the commit message on `main`.
+The `PR Conventional Commit Validation` workflow checks it.
+
 Release notes and version bumps are generated automatically from conventional commit history using [Release Please](https://github.com/googleapis/release-please).
 
 ### Run tests

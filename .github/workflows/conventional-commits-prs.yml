@@ -1,0 +1,39 @@
+# Checks that each pull request title is a conventional commit, because a
+# squash merge makes the title the commit message on main. commitlint.yml
+# checks commits pushed to this repository's branches only, so this check is
+# the one that also covers pull requests from forks.
+name: PR Conventional Commit Validation
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+# A newer run for the same PR cancels the older one, so the check reflects
+# the latest title.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-pr-title:
+    name: Validate PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.9.*"
+          enable-cache: false
+
+      # Same commitizen as commitlint.yml, so a title that passes here passes
+      # there after the merge. No checkout: pyproject.toml's [tool.commitizen]
+      # only names the default rules.
+      - name: Check PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          uv run --quiet --with 'commitizen==4.13.9' --isolated \
+            cz check --message "$PR_TITLE"
