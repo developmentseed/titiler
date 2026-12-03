@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796204174147,
+  "lastUpdate": 1796276282246,
   "repoUrl": "https://github.com/developmentseed/titiler",
   "entries": {
     "TiTiler performance Benchmarks": [
@@ -31584,6 +31584,70 @@ window.BENCHMARK_DATA = {
           {
             "name": "WGS1984Quad longest_transaction",
             "value": 0.04,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "chuck@developmentseed.org",
+            "name": "Chuck Daniels",
+            "username": "chuckwondo"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9137e5a125105f682887186906166e865b8f29da",
+          "message": "ci: check PR titles as conventional commits (#1599)",
+          "timestamp": "2026-12-03T00:36:17-05:00",
+          "tree_id": "48abfcf2b5c8e19d9ea74310a580c0e24df74dcd",
+          "url": "https://github.com/developmentseed/titiler/commit/9137e5a125105f682887186906166e865b8f29da"
+        },
+        "date": 1796276280095,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "WebMercator elapsed_time",
+            "value": 1.91,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator data_transferred",
+            "value": 5.29,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WebMercator response_time",
+            "value": 0.0191,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator longest_transaction",
+            "value": 0.13,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad elapsed_time",
+            "value": 2.63,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad data_transferred",
+            "value": 5.34,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WGS1984Quad response_time",
+            "value": 0.0263,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad longest_transaction",
+            "value": 0.03,
             "unit": "s"
           }
         ]
