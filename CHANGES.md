@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.5.1 (2026-12-04)
+
+## What's Changed
+* ci: check PR titles as conventional commits by @chuckwondo in https://github.com/developmentseed/titiler/pull/1599
+* fix(core): render map popup errors as text to prevent reflected XSS by @vincentsarago in https://github.com/developmentseed/titiler/pull/1603
+
+
+**Full Changelog**: https://github.com/developmentseed/titiler/compare/2.5.0...2.5.1
+
 ## 2.5.0 (2026-12-02)
 
 ## What's Changed
