@@ -307,11 +307,14 @@
           popup.setContent(formatPopupContent(data));
         })
         .catch(err => {
+          // Error messages can echo user input: render them as text, not HTML
+          const p = document.createElement('p');
           if (err.errorData && err.errorData.detail) {
-            popup.setContent(`<p>${err.errorData.detail}</p>`);
+            p.textContent = err.errorData.detail;
           } else {
-            popup.setContent(`<p>Error: ${err.message || 'An unknown error occurred'}</p>`);
+            p.textContent = `Error: ${err.message || 'An unknown error occurred'}`;
           }
+          popup.setContent(p);
         });
       });
     </script>
