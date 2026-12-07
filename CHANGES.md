@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 2.5.2 (2026-12-07)
+
+## What's Changed
+* ci: require a patched uv version in CI by @agustin18 in https://github.com/developmentseed/titiler/pull/1607
+* chore(deps): bump the all group in /dockerfiles with 2 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1604
+* ci(deps): bump the all group with 3 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1605
+* chore(deps): bump ipython from 9.18.1 to 9.19.1 in the all group by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1606
+* chore(deps): bump filelock from 4.2.6 to 4.3.0 by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1608
+* chore: upgrade rio-tiler version and update docs by @vincentsarago in https://github.com/developmentseed/titiler/pull/1610
+
+
+**Full Changelog**: https://github.com/developmentseed/titiler/compare/2.5.1...2.5.2
+
 ## 2.5.1 (2026-12-04)
 
 ## What's Changed
