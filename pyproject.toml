@@ -75,6 +75,7 @@ Changelog = "https://developmentseed.org/titiler/release-notes/"
 
 [tool.uv]
 package = false
+required-version = ">=0.13.10"
 
 [tool.uv.sources]
 titiler-core = { workspace = true }
