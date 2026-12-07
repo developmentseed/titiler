@@ -1,6 +1,6 @@
 ## Overview
 
-TiTiler makes use of several great underlying libraries, including [GDAL][gdal]
+TiTiler is built on top of [rio-tiler][rio-tiler] and makes use of several great underlying libraries, including [GDAL][gdal]
 and [Python bindings to GDAL][rasterio]. An effective deployment of titiler
 generally requires tweaking GDAL configuration settings. This document provides
 an overview of relevant settings. Full documentation from GDAL is available
@@ -8,7 +8,77 @@ an overview of relevant settings. Full documentation from GDAL is available
 
 [gdal]: https://gdal.org/
 [rasterio]: https://rasterio.readthedocs.io/
+[rio-tiler]: https://cogeotiff.github.io/rio-tiler/latest/
 [gdal_config_docs]: https://gdal.org/user/configoptions.html
+
+## rio-tiler Configuration
+
+rio-tiler reads its settings from environment variables **once, at import time**.
+Set them before the application starts; changing them at runtime has no effect.
+
+```bash
+export RIO_TILER_MAX_THREADS=10
+export RIO_TILER_MAX_ARRAY_SIZE=500000000
+```
+
+#### `RIO_TILER_MAX_THREADS`
+
+The maximum number of threads rio-tiler uses to read several datasets
+concurrently, for example the assets of a STAC item or the datasets of a mosaic.
+
+Default: **`cpu_count * 5`**
+
+Set it to `0` or `1` to disable the thread pool and read datasets one after the other.
+
+Reading remote data is mostly waiting on I/O, so a value above the CPU count is
+usually beneficial. Keep in mind that each thread opens its own dataset (and its
+own GDAL caches, see `VSI_CACHE_SIZE`), so a high value also increases memory
+usage and the number of concurrent requests sent to the storage.
+
+!!! note
+
+    In `titiler.mosaic`, the number of threads is set by the `MOSAIC_CONCURRENCY`
+    environment variable, which defaults to `RIO_TILER_MAX_THREADS`.
+
+#### `RIO_TILER_MAX_ARRAY_SIZE`
+
+The maximum size, in bytes, of an array rio-tiler is allowed to put in memory.
+rio-tiler checks the expected size (`bands * height * width * dtype size`)
+**before** reading the data and raises a `MaxArraySizeError` when it is
+exceeded, instead of letting the process run out of memory.
+
+Default: **`1000000000`** (1 GB)
+
+This mostly protects endpoints where the output size depends on user input
+(e.g `/bbox`, `/feature`, `/preview` with large `width`/`height`, or reading
+non-COG files without overviews). Lower it on memory-constrained deployments
+(e.g AWS Lambda); keep in mind the limit applies to **each** array, so several
+concurrent requests (or threads) can each allocate up to this size.
+
+#### `RIO_TILER_OVERVIEW_OVERSAMPLING_THRESHOLD`
+
+Controls which overview rio-tiler selects when reading a lower-resolution
+version of a dataset. An overview is used if its downsampling factor is lower
+than `desired_factor * threshold`. A higher value lets rio-tiler pick coarser
+overviews (fewer bytes to fetch, faster, lower quality); `1.0` never picks an
+overview coarser than the output resolution.
+
+Default: not set. rio-tiler then uses GDAL's `GDAL_OVERVIEW_OVERSAMPLING_THRESHOLD`
+if defined, else GDAL's defaults: **`1.2`** for `nearest` resampling and
+**`1.0`** for the other resampling methods.
+
+Use this variable when you want to set the threshold for rio-tiler without
+changing GDAL's behaviour elsewhere.
+
+#### `RIO_TILER_STAC_ALTERNATE_KEY`
+
+When set, the STAC reader uses the asset's
+[alternate](https://github.com/stac-extensions/alternate-assets) link with this
+key (e.g `s3`) instead of the main `href`, if the asset defines one. This is
+useful to read data directly from object storage (`s3://`) instead of going
+through an HTTPS endpoint.
+
+Default: not set.
 
 ## GDAL Configuration
 
@@ -157,10 +227,6 @@ The `GDAL_DATA` variable tells rasterio/GDAL where the GDAL C libraries have bee
 #### `PROJ_LIB`
 
 The `PROJ_LIB` variable tells rasterio/GDAL where the PROJ C libraries have been installed. When using rasterio wheels, PROJ_LIB must be unset.
-
-## AWS Configuration
-
-#### `AWS_REQUEST_PAYER`
 
 ## Recommended Configuration for dynamic tiling
 

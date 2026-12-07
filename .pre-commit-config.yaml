@@ -25,7 +25,7 @@ repos:
         exclude: tests/.*
         additional_dependencies:
         - types-simplejson
-        - types-attrs
+        - attrs
         - pydantic~=2.0
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
