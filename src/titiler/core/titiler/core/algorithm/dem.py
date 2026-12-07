@@ -86,8 +86,8 @@ class Slope(BaseAlgorithm):
     def __call__(self, img: ImageData) -> ImageData:
         """Calculate degrees slope from DEM dataset."""
         # Get the pixel size from the transform
-        pixel_size_x = abs(img.transform[0])
-        pixel_size_y = abs(img.transform[4])
+        pixel_size_x = abs(img.transform[0])  # type: ignore[index]
+        pixel_size_y = abs(img.transform[4])  # type: ignore[index]
 
         x, y = numpy.gradient(img.array[0])
         x *= self.z_exaggeration
