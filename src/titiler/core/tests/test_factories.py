@@ -1046,16 +1046,23 @@ def test_MultiBaseTilerFactory(rio):
     assert first_id in first_tms["title"]
     assert len(first_tms["links"]) == 2  # no link to the tms definition
 
-    response = client.get(f"/tiles/WebMercatorQuad?url={DATA_DIR}/item.json")
+    response = client.get(
+        "/tiles/WebMercatorQuad",
+        params={"url": f"{DATA_DIR}/item.json", "assets": "B01"},
+    )
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/json"
     resp = response.json()
-    # default minzoom/maxzoom are 0->24
-    assert len(resp["tileMatrixSetLimits"]) == 25
+    assert len(resp["tileMatrixSetLimits"]) == 1
 
     response = client.get(
         "/tiles/WebMercatorQuad",
-        params={"url": f"{DATA_DIR}/item.json", "minzoom": 5, "maxzoom": 6},
+        params={
+            "url": f"{DATA_DIR}/item.json",
+            "assets": "B01",
+            "minzoom": 5,
+            "maxzoom": 6,
+        },
     )
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/json"
