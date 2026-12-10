@@ -31,6 +31,9 @@ class HillShade(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Create hillshade from DEM dataset."""
+        if img.is_nd or img.array.shape[0] != 1:
+            raise ValueError("Input image must be single band.")
+
         x, y = numpy.gradient(img.array[0])
         x *= self.z_exaggeration
         y *= self.z_exaggeration
@@ -85,6 +88,9 @@ class Slope(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Calculate degrees slope from DEM dataset."""
+        if img.is_nd or img.array.shape[0] != 1:
+            raise ValueError("Input image must be single band.")
+
         # Get the pixel size from the transform
         pixel_size_x = abs(img.transform[0])  # type: ignore[index]
         pixel_size_y = abs(img.transform[4])  # type: ignore[index]
@@ -140,6 +146,9 @@ class Contours(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Add contours."""
+        if img.is_nd or img.array.shape[0] != 1:
+            raise ValueError("Input image must be single band.")
+
         data = img.data.astype("float64")
 
         # Apply rescaling for minz,maxz to 1->255 and apply Terrain colormap
@@ -177,6 +186,9 @@ class Terrarium(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Encode DEM into RGB."""
+        if img.is_nd or img.array.shape[0] != 1:
+            raise ValueError("Input image must be single band.")
+
         data = numpy.clip(img.array[0] + 32768.0, 0.0, 65535.0)
         if self.nodata_height is not None:
             data[img.array.mask[0]] = numpy.clip(  # type: ignore [call-overload]
@@ -217,6 +229,8 @@ class TerrainRGB(BaseAlgorithm):
         Code from https://github.com/mapbox/rio-rgbify/blob/master/rio_rgbify/encoders.py (MIT)
 
         """
+        if img.is_nd or img.array.shape[0] != 1:
+            raise ValueError("Input image must be single band.")
 
         def _range_check(datarange):
             """

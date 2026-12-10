@@ -260,7 +260,10 @@ class wmtsExtension(FactoryExtension):
                                     reader_options=reader_params.as_dict(),
                                     **backend_params.as_dict(),
                                 ) as src_dst:
-                                    tms_zooms = (src_dst.minzoom, src_dst.maxzoom)
+                                    tms_zooms = (
+                                        src_dst.get_minzoom(),
+                                        src_dst.get_maxzoom(),
+                                    )
                             except Exception as e:  # noqa
                                 tms_zooms = (tms.minzoom, tms.maxzoom)
 

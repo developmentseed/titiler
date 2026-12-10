@@ -221,7 +221,7 @@ class ValidateExtension(FactoryExtension):
                     # Sort the dataset by the updated longitude coordinates
                     da = da.sortby(da.x)
 
-                bounds = tuple(da.rio.bounds())
+                bounds = tuple(da.rio.bounds())  # type: ignore [assignment]
                 if crs == WGS84_CRS and (
                     bounds[0] + xres / 2 < -180
                     or bounds[1] + yres / 2 < -90

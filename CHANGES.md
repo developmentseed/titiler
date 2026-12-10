@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+* update `rio-tiler` requirement to `>=10.0.0b4,<11.0`
+* remove python 3.11 support
+* use `get_minzoom()`/`get_maxzoom()` reader methods instead of the deprecated `minzoom`/`maxzoom` properties
+* algorithms raise `ValueError` for N-dimensional `ImageData`
+* DEM algorithms (`hillshade`, `slope`, `contours`, `terrarium`, `terrainrgb`) raise `ValueError` for non single band `ImageData`
+
 ## 2.5.1 (2026-12-04)
 
 ## What's Changed
