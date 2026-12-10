@@ -2,17 +2,14 @@
 
 import json
 import math
-import os
-import pathlib
 import warnings
 from dataclasses import dataclass
 from enum import Enum
 from io import BytesIO
-from typing import Annotated, Dict, Optional, Sequence, Type
+from typing import Annotated, Optional
 from unittest.mock import patch
 from urllib.parse import quote, urlencode
 
-import attr
 import httpx2 as httpx
 import morecantile
 import numpy
@@ -24,7 +21,7 @@ from rasterio.crs import CRS
 from rasterio.io import MemoryFile
 from rio_tiler.colormap import cmap as default_cmap
 from rio_tiler.errors import InvalidDatatypeWarning, NoOverviewWarning
-from rio_tiler.io import BaseReader, MultiBandReader, Reader, STACReader
+from rio_tiler.io import STACReader
 from starlette.requests import Request
 from starlette.testclient import TestClient
 
@@ -1067,41 +1064,6 @@ def test_MultiBaseTilerFactory(rio):
     assert len(resp["tileMatrixSetLimits"]) == 2
     assert resp["tileMatrixSetLimits"][0]["tileMatrix"] == "5"
     assert resp["tileMatrixSetLimits"][1]["tileMatrix"] == "6"
-
-
-@attr.s
-class BandFileReader(MultiBandReader):
-    """Test MultiBand"""
-
-    input: str = attr.ib()
-    tms: morecantile.TileMatrixSet = attr.ib(
-        default=morecantile.tms.get("WebMercatorQuad")
-    )
-
-    reader: Type[BaseReader] = attr.ib(default=Reader)
-    reader_options: Dict = attr.ib(factory=dict)
-
-    bands: Sequence[str] = attr.ib(init=False)
-    default_bands: Optional[Sequence[str]] = attr.ib(init=False, default=None)
-
-    minzoom: int = attr.ib(init=False)
-    maxzoom: int = attr.ib(init=False)
-
-    def __attrs_post_init__(self):
-        """Parse Sceneid and get grid bounds."""
-        self.bands = sorted([p.stem for p in pathlib.Path(self.input).glob("B0*.tif")])
-        with self.reader(self._get_band_url(self.bands[0])) as cog:
-            self.bounds = cog.bounds
-            self.crs = cog.crs
-            self.minzoom = cog.minzoom
-            self.maxzoom = cog.maxzoom
-            self.width = cog.width
-            self.height = cog.height
-            self.transform = cog.transform
-
-    def _get_band_url(self, band: str) -> str:
-        """Validate band's name and return band's url."""
-        return os.path.join(self.input, f"{band}.tif")
 
 
 def test_TMSFactory():

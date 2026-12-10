@@ -25,6 +25,11 @@ class NormalizedIndex(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Normalized difference."""
+        if img.is_nd:
+            raise ValueError(
+                f"Cannot apply `normalized index` algorithm on image with {img.array.shape} shape."
+            )
+
         b1 = img.array[0].astype("float32")
         b2 = img.array[1].astype("float32")
         arr = numpy.ma.MaskedArray((b2 - b1) / (b2 + b1), dtype=self.output_dtype)

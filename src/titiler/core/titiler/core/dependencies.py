@@ -11,9 +11,8 @@ from geojson_pydantic.features import Feature, FeatureCollection
 from pydantic import AfterValidator, BeforeValidator, Field
 from pydantic.types import StringConstraints
 from rasterio.crs import CRS
-from rio_tiler.colormap import ColorMaps
+from rio_tiler.colormap import ColorMaps, parse_color
 from rio_tiler.colormap import cmap as default_cmap
-from rio_tiler.colormap import parse_color
 from rio_tiler.types import AssetType, AssetWithOptions, RIOResampling, WarpResampling
 from starlette.requests import Request
 

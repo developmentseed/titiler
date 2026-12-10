@@ -452,8 +452,8 @@ class MosaicTilerFactory(BaseFactory):
                     **backend_params.as_dict(),
                 ) as src_dst:
                     bounds = src_dst.get_geographic_bounds(tms.rasterio_geographic_crs)
-                    minzoom = minzoom if minzoom is not None else src_dst.minzoom
-                    maxzoom = maxzoom if maxzoom is not None else src_dst.maxzoom
+                    minzoom = minzoom if minzoom is not None else src_dst.get_minzoom()
+                    maxzoom = maxzoom if maxzoom is not None else src_dst.get_maxzoom()
 
                     collection_bbox = {
                         "lowerLeft": [bounds[0], bounds[1]],
@@ -638,13 +638,14 @@ class MosaicTilerFactory(BaseFactory):
                     reader_options=reader_params.as_dict(),
                     **backend_params.as_dict(),
                 ) as src_dst:
-                    if MOSAIC_STRICT_ZOOM and (
-                        z < src_dst.minzoom or z > src_dst.maxzoom
-                    ):
-                        raise HTTPException(
-                            400,
-                            f"Invalid ZOOM level {z}. Should be between {src_dst.minzoom} and {src_dst.maxzoom}",
-                        )
+                    if MOSAIC_STRICT_ZOOM:
+                        mosaic_minzoom = src_dst.get_minzoom()
+                        mosaic_maxzoom = src_dst.get_maxzoom()
+                        if z < mosaic_minzoom or z > mosaic_maxzoom:
+                            raise HTTPException(
+                                400,
+                                f"Invalid ZOOM level {z}. Should be between {mosaic_minzoom} and {mosaic_maxzoom}",
+                            )
 
                     image, assets = src_dst.tile(
                         x,
@@ -782,12 +783,13 @@ class MosaicTilerFactory(BaseFactory):
                     reader_options=reader_params.as_dict(),
                     **backend_params.as_dict(),
                 ) as src_dst:
+                    bounds = src_dst.get_geographic_bounds(tms.rasterio_geographic_crs)
+                    minzoom = minzoom if minzoom is not None else src_dst.get_minzoom()
+                    maxzoom = maxzoom if maxzoom is not None else src_dst.get_maxzoom()
                     body = {
-                        "bounds": src_dst.get_geographic_bounds(
-                            tms.rasterio_geographic_crs
-                        ),
-                        "minzoom": minzoom if minzoom is not None else src_dst.minzoom,
-                        "maxzoom": maxzoom if maxzoom is not None else src_dst.maxzoom,
+                        "bounds": bounds,
+                        "minzoom": minzoom,
+                        "maxzoom": maxzoom,
                         "tiles": [tiles_url],
                         "attribution": os.environ.get("TITILER_DEFAULT_ATTRIBUTION"),
                     }

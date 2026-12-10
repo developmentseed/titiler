@@ -418,3 +418,15 @@ def test_grayscale_algorithm():
     img = ImageData(arr)
     with pytest.raises(ValueError):
         out = algo(img)
+
+
+@pytest.mark.parametrize(
+    "name", ["hillshade", "slope", "contours", "terrarium", "terrainrgb"]
+)
+@pytest.mark.parametrize("shape", [(2, 256, 256), (1, 1, 256, 256), (2, 1, 256, 256)])
+def test_dem_algorithms_single_band_only(name, shape):
+    """DEM algorithms only accept (1, y, x) ImageData."""
+    algo = default_algorithms.get(name)()
+    img = ImageData(numpy.ma.MaskedArray(numpy.zeros(shape, dtype="float32")))
+    with pytest.raises(ValueError):
+        algo(img)

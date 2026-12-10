@@ -581,7 +581,7 @@ class wmsExtension(FactoryExtension):
 
                 html_content = ""
                 bands_info = []
-                for band in range(image.count):
+                for band in range(image.array.shape[0]):
                     pixel_value = image.data[band, j, i]
                     bands_info.append(pixel_value)
 
