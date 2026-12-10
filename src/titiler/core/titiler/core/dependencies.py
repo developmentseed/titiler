@@ -13,11 +13,18 @@ from pydantic.types import StringConstraints
 from rasterio.crs import CRS
 from rio_tiler.colormap import ColorMaps, parse_color
 from rio_tiler.colormap import cmap as default_cmap
-from rio_tiler.types import AssetType, AssetWithOptions, RIOResampling, WarpResampling
+from rio_tiler.types import (
+    AssetType,
+    AssetWithOptions,
+    RIOResampling,
+    VariableType,
+    VariableWithOptions,
+    WarpResampling,
+)
 from starlette.requests import Request
 
 from titiler.core.resources.enums import ImageType, MediaType
-from titiler.core.utils import accept_media_type
+from titiler.core.utils import _parse_reduce, _parse_sel, accept_media_type
 from titiler.core.validation import (
     require_geojson_geometries,
     separated_parseable_floats_regex,
@@ -148,7 +155,7 @@ class BidxExprParams(ExpressionParams, BidxParams):
 
 
 # Dependencies for  MultiBaseReader (e.g STACReader)
-def _parse_asset(values: list[str]) -> list[AssetType]:
+def _parse_assets(values: list[str]) -> list[AssetType]:
     """Parse assets with optional parameter."""
     assets: list[AssetType] = []
     for v in values:
@@ -178,7 +185,7 @@ class AssetsParams(DefaultDependency):
 
     assets: Annotated[
         list[str],
-        AfterValidator(_parse_asset),
+        AfterValidator(_parse_assets),
         Query(
             title="Asset names",
             description="Asset's names.",
@@ -687,3 +694,123 @@ def ZoomsParams(
         }
 
     return {}
+
+
+def _parse_variables(values: list[str]) -> list[VariableType]:
+    """Parse variables with optional parameter."""
+    variables: list[VariableType] = []
+    for v in values:
+        if "|" in v:
+            variable_name, params = v.split("|", 1)
+            variable: VariableWithOptions = {"name": variable_name}
+            for option in params.split("|"):
+                key, value = option.split("=", 1)
+                if key == "sel":
+                    variable["sel"] = _parse_sel(value.split("&&"))
+
+            variables.append(variable)
+        else:
+            variables.append(v)
+
+    return variables
+
+
+@dataclass
+class VariablesParams(DefaultDependency):
+    """Zarr Dataset Options."""
+
+    variables: Annotated[
+        list[str],
+        AfterValidator(_parse_variables),
+        Query(
+            title="Zarr Variables",
+            description="Zarr Variable (Array) name.",
+            openapi_examples={
+                "user-provided": {"value": None},
+                "one-variable": {
+                    "description": "Return results one Zarr Variable (var1).",
+                    "value": ["var1"],
+                },
+                "multi-variables": {
+                    "description": "Return results for multiple Zarr Variables (var1 and var2).",
+                    "value": ["var1", "var2"],
+                },
+                "multi-variables-with-options": {
+                    "description": "Return results for multiple Zarr Variables (var1 and var2) with options.",
+                    "value": [
+                        "var1|sel=time=near::2023-01-01",
+                        "var2|sel=time=near::2023-01-01",
+                    ],
+                },
+                "one-variable-with-multiple-options": {
+                    "description": "Return results one Zarr Variable (var1) with multiple options.",
+                    # NOTE: should this be `var1|sel=time=near::2023-01-01|sel=elevation=near::100`
+                    "value": ["var1|sel=time=near::2023-01-01&&elevation=near::100"],
+                },
+            },
+        ),
+    ]
+
+
+SelDimStr = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^[^=]+=((nearest|pad|ffill|backfill|bfill)::)?([^=:]|:[^:])+$"
+    ),
+]
+
+ReduceDimStr = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^([^:]|:[^:])+::(mean|median|sum|prod|min|max|std|var|count)$"
+    ),
+]
+
+
+@dataclass
+class ZarrLayerParams(ExpressionParams, VariablesParams):
+    """variable + expression + sel."""
+
+    sel: Annotated[
+        list[SelDimStr] | None,
+        AfterValidator(_parse_sel),
+        Query(
+            description="Zarr Indexing using dimension names `{dimension}={value}` or `{dimension}={method}::{value}`.",
+        ),
+    ] = None
+
+    reduce: Annotated[
+        list[ReduceDimStr] | None,
+        AfterValidator(_parse_reduce),
+        Query(
+            description="Zarr Reduction using dimension names `{dimension}={method}::{value}`.",
+        ),
+    ] = None
+
+
+@dataclass
+class ZarrDatasetParams(DefaultDependency):
+    """Zarr dataset parameters."""
+
+    nodata: Annotated[
+        Literal["nan", "inf", "-inf"] | int | float | None,
+        AfterValidator(lambda v: numpy.nan if v == "nan" else float(v)),
+        Query(
+            title="Nodata value",
+            description="Overwrite internal Nodata value; nan or valid float values only.",
+        ),
+    ] = None
+    resampling_method: Annotated[
+        RIOResampling | None,
+        Query(
+            alias="resampling",
+            description="RasterIO resampling algorithm. Defaults to `nearest`.",
+        ),
+    ] = None
+    reproject_method: Annotated[
+        WarpResampling | None,
+        Query(
+            alias="reproject",
+            description="WarpKernel resampling algorithm (only used when doing re-projection). Defaults to `nearest`.",
+        ),
+    ] = None

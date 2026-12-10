@@ -35,6 +35,7 @@ dependencies = [
     "titiler-mosaic[mosaicjson]==2.5.1",  # x-release-please-version
     "starlette-cramjam>=0.4,<1.0",
     "pydantic-settings~=2.0",
+    "rio-tiler[zarr]",
 ]
 
 [project.optional-dependencies]

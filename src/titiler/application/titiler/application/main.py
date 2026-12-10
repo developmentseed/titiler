@@ -204,27 +204,56 @@ if not api_settings.disable_mosaic:
 
 
 ###############################################################################
-# Zarr endpoints
-if not api_settings.disable_zarr:
-    from titiler.xarray.extensions import DatasetMetadataExtension, ValidateExtension
-    from titiler.xarray.factory import TilerFactory as XarrayTilerFactory
+# GeoZarr endpoints
+if not api_settings.disable_geozarr:
+    import posixpath
+    from functools import cache
+    from urllib.parse import urlparse
 
-    md = XarrayTilerFactory(
-        router_prefix="/zarr",
-        extensions=[
-            DatasetMetadataExtension(),
-            ValidateExtension(),
-        ],
-        enable_telemetry=api_settings.telemetry_enabled,
+    import zarr
+    from obstore.store import HTTPStore
+    from rio_tiler.io.zarr import GroupReader as GeoZarrReader
+    from zarr.storage import ObjectStore
+
+    from titiler.core.dependencies import ZarrDatasetParams, ZarrLayerParams
+
+    @cache
+    def _get_geozarr(url: str) -> zarr.Group:
+        """Create GeoZarr dataset from url"""
+        if not url.endswith("/"):
+            url += "/"
+
+        parsed = urlparse(url)
+        directory = posixpath.dirname(parsed.path)
+        store_url = f"{parsed.scheme}://{parsed.netloc}{directory}"
+        store = HTTPStore(store_url)
+
+        zarr_store = ObjectStore(store=store, read_only=True)
+        return zarr.open_group(store=zarr_store, mode="r", zarr_format=3)
+
+    def GeoZARRPathParams(
+        url: Annotated[str, Query(description="GeoZarr store URL")],
+    ) -> zarr.Group:
+        """Create dataset path from args"""
+        return _get_geozarr(url)
+
+    geozarr_endoints = TilerFactory(
+        reader=GeoZarrReader,
+        path_dependency=GeoZARRPathParams,
+        layer_dependency=ZarrLayerParams,
+        dataset_dependency=ZarrDatasetParams,
+        add_viewer=True,
         templates=titiler_templates,
+        router_prefix="/geozarr",
+        name="geozarr",
     )
     app.include_router(
-        md.router,
-        prefix="/zarr",
-        tags=["Zarr"],
+        geozarr_endoints.router,
+        prefix="/geozarr",
+        tags=["GeoZARR"],
     )
 
-    TITILER_CONFORMS_TO.update(md.conforms_to)
+    TITILER_CONFORMS_TO.update(geozarr_endoints.conforms_to)
 
 
 ###############################################################################
