@@ -1,6 +1,7 @@
 """titiler.core.algorithm Normalized Index."""
 
 from collections.abc import Sequence
+from typing import cast
 
 import numpy
 from rio_tiler.models import ImageData
@@ -33,7 +34,7 @@ class NormalizedIndex(BaseAlgorithm):
         b1 = img.array[0].astype("float32")
         b2 = img.array[1].astype("float32")
         arr = numpy.ma.MaskedArray((b2 - b1) / (b2 + b1), dtype=self.output_dtype)
-        bnames = img.band_descriptions
+        bnames = cast(list[str], img.band_descriptions)
         return ImageData(
             arr,
             assets=img.assets,
