@@ -375,11 +375,10 @@ def application_health_check():
         "proj": rasterio.__proj_version__,
         "geos": rasterio.__geos_version__,
     }
-    if not api_settings.disable_zarr:
-        import xarray
+    if not api_settings.disable_geozarr:
         import zarr
 
-        versions.update({"zarr": zarr.__version__, "xarray": xarray.__version__})
+        versions.update({"zarr": zarr.__version__})
 
     return {"versions": versions}
 
