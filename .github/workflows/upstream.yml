@@ -19,6 +19,8 @@ on:
     - cron: '17 6 * * 1'
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   test-upstream:
     runs-on: ubuntu-latest
