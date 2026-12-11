@@ -10,6 +10,8 @@ on:
 env:
   LATEST_PY_VERSION: '3.14'
 
+permissions: {}
+
 jobs:
   release-please:
     name: Release Please
