@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797244394197,
+  "lastUpdate": 1797255661313,
   "repoUrl": "https://github.com/developmentseed/titiler",
   "entries": {
     "TiTiler performance Benchmarks": [
@@ -32347,6 +32347,70 @@ window.BENCHMARK_DATA = {
           {
             "name": "WGS1984Quad response_time",
             "value": 0.0344,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad longest_transaction",
+            "value": 0.04,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "64064029+dineshjingar2001@users.noreply.github.com",
+            "name": "DINESH KUMAR",
+            "username": "dineshjingar2001"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6fc44952e7024f8427d557d50544f5fae5cfccbe",
+          "message": "ci: set top-level permissions and align deploy action ref comment (#1615)\n\nCo-authored-by: Loïc Houpert <10154151+lhoupert@users.noreply.github.com>",
+          "timestamp": "2026-12-14T14:39:24+01:00",
+          "tree_id": "5733aa3462ba09d6b22caeba9fce6c785b34429c",
+          "url": "https://github.com/developmentseed/titiler/commit/6fc44952e7024f8427d557d50544f5fae5cfccbe"
+        },
+        "date": 1797255659889,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "WebMercator elapsed_time",
+            "value": 2.28,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator data_transferred",
+            "value": 5.29,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WebMercator response_time",
+            "value": 0.022799999999999997,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator longest_transaction",
+            "value": 0.17,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad elapsed_time",
+            "value": 3.3,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad data_transferred",
+            "value": 5.34,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WGS1984Quad response_time",
+            "value": 0.033,
             "unit": "s"
           },
           {
