@@ -8,6 +8,8 @@ on:
     - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   # A multi-platform build can't be loaded into the local Docker daemon (the
   # docker exporter doesn't support manifest lists), so each platform is

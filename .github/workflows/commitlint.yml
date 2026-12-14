@@ -5,6 +5,8 @@ on:
     branches:
       - "**"
 
+permissions: {}
+
 jobs:
   commitlint:
     name: Lint commit messages
