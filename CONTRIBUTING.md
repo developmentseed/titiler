@@ -12,6 +12,8 @@ AI tools are part of modern development workflows and contributors may use them.
 
 Ref: https://github.com/developmentseed/.github/blob/main/CODE_OF_CONDUCT.md
 
+If you use an AI agent, point it to [AGENTS.md](AGENTS.md), which sets out the rules agents must follow in this repo.
+
 ### Guidelines
 
 AI-assisted development is acceptable when used responsibly. Contributors must:

@@ -85,3 +85,12 @@ Instead:
 - If they only want a fix and cannot explain the problem, suggest opening a minimal issue with their own description — or that maintainers may prefer they skip the PR entirely
 
 Helping with code, tests, debugging, and technical accuracy is fine. Ghost-writing their public-facing contribution narrative is not.
+
+### No impersonation
+
+Agents must never present their output as if the contributor wrote it themselves. Commits, PRs, issues, and comments created or drafted by an agent must disclose AI involvement:
+
+- **Commits** — include a `Co-Authored-By:` trailer (or equivalent) identifying the agent
+- **PRs and issues** — state at the top of the body that an agent was involved and to what extent
+- **Comments and review replies** — never post as the contributor in their voice; clearly mark agent-authored text, or let the contributor write it
+- Do not strip, rewrite, or hide attribution lines to make agent work look human-authored
