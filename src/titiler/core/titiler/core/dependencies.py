@@ -17,7 +17,6 @@ from rio_tiler.types import (
     AssetType,
     AssetWithOptions,
     RIOResampling,
-    VariableType,
     VariableWithOptions,
     WarpResampling,
 )
@@ -696,21 +695,22 @@ def ZoomsParams(
     return {}
 
 
-def _parse_variables(values: list[str]) -> list[VariableType]:
+def _parse_variables(values: list[str]) -> list[VariableWithOptions]:
     """Parse variables with optional parameter."""
-    variables: list[VariableType] = []
+    variables: list[VariableWithOptions] = []
     for v in values:
         if "|" in v:
             variable_name, params = v.split("|", 1)
             variable: VariableWithOptions = {"name": variable_name}
-            for option in params.split("|"):
-                key, value = option.split("=", 1)
+            selectors = []
+            for options in params.split("|"):
+                key, value = options.split("=", 1)
                 if key == "sel":
-                    variable["sel"] = _parse_sel(value.split("&&"))
-
+                    selectors.extend(_parse_sel([value]))
+                variable["sel"] = selectors
             variables.append(variable)
         else:
-            variables.append(v)
+            variables.append({"name": v})
 
     return variables
 
@@ -744,8 +744,7 @@ class VariablesParams(DefaultDependency):
                 },
                 "one-variable-with-multiple-options": {
                     "description": "Return results one Zarr Variable (var1) with multiple options.",
-                    # NOTE: should this be `var1|sel=time=near::2023-01-01|sel=elevation=near::100`
-                    "value": ["var1|sel=time=near::2023-01-01&&elevation=near::100"],
+                    "value": ["var1|sel=time=near::2023-01-01|sel=elevation=near::100"],
                 },
             },
         ),
