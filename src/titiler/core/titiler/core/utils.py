@@ -34,7 +34,7 @@ from rasterio.dtypes import dtype_ranges
 from rio_tiler.colormap import apply_cmap
 from rio_tiler.errors import InvalidDatatypeWarning
 from rio_tiler.models import ImageData
-from rio_tiler.types import BBox, ColorMapType, IntervalTuple
+from rio_tiler.types import BBox, ColorMapType, IntervalTuple, ReduceOps, Selector
 from rio_tiler.utils import linear_rescale, render
 from starlette.requests import Request
 from starlette.responses import Response
@@ -549,3 +549,83 @@ def rio_crs_to_pyproj(crs: pyproj.CRS | rasterio.crs.CRS) -> pyproj.CRS:
 
     with rasterio.Env(OSR_WKT_FORMAT="WKT2_2018"):
         return pyproj.CRS.from_user_input(crs)
+
+
+def _parse_sel(sel: list[str] | None) -> Sequence[Selector]:
+    """Parse sel DSL into dictionary.
+
+    Args:
+        sel (list of str, optional): List of Selector DSL strings.
+
+    Returns:
+        list: list of dimension/values/method.
+
+    """
+    sel = sel or []
+
+    _idx: dict[str, Any] = {}
+    for s in sel:
+        val: str | slice
+        dim, val = s.split("=")
+
+        if dim in _idx:
+            _idx[dim].append(val)
+        else:
+            _idx[dim] = [val]
+
+    # Loop through all dimension=values selectors
+    # - parse method::value if provided
+    # - check if multiple methods are provided for the same dimension
+    # - cast values to the dimension dtype
+    # - apply the selection
+    selectors: list[Selector] = []
+    for dimension, values in _idx.items():
+        methods, values = zip(  # type: ignore
+            *[v.split("::", 1) if "::" in v else (None, v) for v in values]
+        )
+        method_sets = {m for m in methods if m is not None}
+        if len(method_sets) > 1:
+            raise ValueError(
+                f"Multiple selection methods provided for dimension {dimension}: {methods}"
+            )
+        method = method_sets.pop() if method_sets else None
+
+        selectors.append(
+            {
+                "dimension": dimension,
+                "values": list(values) if len(values) > 1 else list(values)[0],
+                "method": method,
+            }
+        )
+
+    return selectors
+
+
+def _parse_reduce(reducers: list[str] | None) -> ReduceOps:
+    """Parse reduce DSL into list of reducers.
+
+    Args:
+        reducers (list of str, optional): List of Reducer DSL strings.
+
+    Returns:
+        list: list of (dimension, reducer function) tuples.
+
+    """
+    if not reducers:
+        return []
+
+    REDUCERS: dict[str, Callable[..., numpy.ma.MaskedArray]] = {
+        "mean": numpy.ma.mean,
+        "median": numpy.ma.median,
+        "sum": numpy.ma.sum,
+        "prod": numpy.ma.prod,
+        "min": numpy.ma.min,
+        "max": numpy.ma.max,
+        "std": numpy.ma.std,
+        "var": numpy.ma.var,
+    }
+
+    return [
+        (reducer.split("::")[0], REDUCERS[reducer.split("::")[1]])
+        for reducer in reducers
+    ]

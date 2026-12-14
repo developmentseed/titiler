@@ -7,7 +7,7 @@ import logging
 import os
 import warnings
 from collections.abc import Callable, Sequence
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, TypeAlias
 from urllib.parse import urlencode
 
 import jinja2
@@ -26,7 +26,8 @@ from rio_tiler.colormap import ColorMaps
 from rio_tiler.colormap import cmap as default_cmap
 from rio_tiler.constants import WGS84_CRS
 from rio_tiler.io import BaseReader, MultiBaseReader, Reader
-from rio_tiler.models import ImageData, Info
+from rio_tiler.models import GeoZarrInfo, ImageData
+from rio_tiler.models import Info as BaseInfo
 from rio_tiler.types import ColorMapType
 from rio_tiler.utils import CRS_to_uri
 from starlette.requests import Request
@@ -114,6 +115,8 @@ img_endpoint_params: dict[str, Any] = {
 }
 
 logger = logging.getLogger(__name__)
+
+Info: TypeAlias = BaseInfo | GeoZarrInfo
 
 
 @define

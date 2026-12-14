@@ -17,7 +17,6 @@ def test_health(app):
         "proj",
         "rasterio",
         "zarr",
-        "xarray",
     }
 
     response = app.get("/api")

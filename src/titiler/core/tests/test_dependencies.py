@@ -737,3 +737,120 @@ def test_zooms_params():
 
     response = client.get("/", params={"zooms": [0, 1]})
     assert response.status_code == 422
+
+
+def test_geozarr_params():
+    """Test GeoZarr dependencies handling."""
+    app = FastAPI()
+
+    @app.get("/sel", response_class=JSONResponse)
+    def selectors(params=Depends(dependencies.ZarrLayerParams)):
+        """return selectors."""
+        return params
+
+    @app.get("/reduce", response_class=JSONResponse)
+    def reduces(params=Depends(dependencies.ZarrLayerParams)):
+        """return reduces."""
+        return [(r[0], r[1].__name__) for r in params.reduce]
+
+    @app.get("/dataset", response_class=JSONResponse)
+    def dataset(params=Depends(dependencies.ZarrDatasetParams)):
+        """return params."""
+        return params
+
+    @app.get("/nan", response_class=JSONResponse)
+    def is_nan(params=Depends(dependencies.ZarrDatasetParams)):
+        """return params."""
+        return str(params.nodata)
+
+    with TestClient(app) as client:
+        response = client.get("/dataset", params={"nodata": 0})
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp["nodata"] == 0
+
+        response = client.get("/nan", params={"nodata": "nan"})
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp == "nan"
+
+        response = client.get("/nan", params={"nodata": "-inf"})
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp == "-inf"
+
+        response = client.get("/sel", params={"variables": "var1"})
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp["variables"] == [
+            {
+                "name": "var1",
+            }
+        ]
+
+        # Per Variable selectors
+        response = client.get(
+            "/sel", params={"variables": "var1|sel=time=2023-01-01|sel=z=10"}
+        )
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp["variables"] == [
+            {
+                "name": "var1",
+                "sel": [
+                    {"dimension": "time", "values": "2023-01-01", "method": None},
+                    {"dimension": "z", "values": "10", "method": None},
+                ],
+            }
+        ]
+        assert not resp["sel"]
+
+        # Global selectors
+        response = client.get(
+            "/sel",
+            params=(
+                ("variables", "var1"),
+                ("variables", "var2"),
+                ("sel", "time=2023-01-01"),
+            ),
+        )
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp["variables"] == [{"name": "var1"}, {"name": "var2"}]
+        assert resp["sel"] == [
+            {"dimension": "time", "values": "2023-01-01", "method": None}
+        ]
+
+        response = client.get(
+            "/sel", params={"variables": "var1", "sel": "time=nearest::2023-01-01"}
+        )
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp["sel"] == [
+            {"dimension": "time", "values": "2023-01-01", "method": "nearest"}
+        ]
+
+        response = client.get(
+            "/sel",
+            params=(
+                ("variables", "var1"),
+                ("sel", "time=2023-01-01"),
+                ("sel", "time=2023-01-02"),
+            ),
+        )
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp["sel"] == [
+            {
+                "dimension": "time",
+                "values": ["2023-01-01", "2023-01-02"],
+                "method": None,
+            }
+        ]
+
+        response = client.get(
+            "/reduce", params={"variables": "var1", "reduce": "time::mean"}
+        )
+        assert response.status_code == 200
+        resp = response.json()
+        assert resp == [["time", "mean"]]
