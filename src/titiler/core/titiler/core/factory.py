@@ -2309,10 +2309,20 @@ class ColorMapFactory(BaseFactory):
                 img = self._image_from_colormap(cmap, orientation="vertical")
                 content = img.render(img_format="PNG", colormap=cmap)
 
+                title = self.colormaps_metadata.get(colorMapId, {}).get(
+                    "title", colorMapId
+                )
+                description = self.colormaps_metadata.get(colorMapId, {}).get(
+                    "description", ""
+                )
                 return create_html_response(
                     request,
-                    base64.b64encode(content).decode(),
-                    title=colorMapId,
+                    {
+                        "image": base64.b64encode(content).decode(),
+                        "title": title,
+                        "description": description,
+                    },
+                    title=title,
                     template_name="colormap",
                     templates=self.templates,
                 )

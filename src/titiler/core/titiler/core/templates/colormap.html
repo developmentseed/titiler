@@ -28,9 +28,10 @@
   </ol>
 </nav>
 
-<h1>{{ template.title }}</h1>
+<h1>{{ response.title }}</h1>
+<h2>{{ response.description }}</h2>
 
-<img height=600 src="data:image/png;base64,{{ response }}" alt="{{ template.title }}">
+<img height=600 src="data:image/png;base64,{{ response.image }}" alt="{{ response.title }}">
 <div class="row" style="margin-top: 30px;">
 </div>
 
