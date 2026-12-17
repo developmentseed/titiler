@@ -217,6 +217,7 @@ Endpoints factory for colorMaps metadata.
 #### Attributes
 
 - **supported_colormaps**: List of available `ColorMaps`. Defaults to `rio_tiler.colormap.cmap`.
+- **colormaps_metadata**: Optional mapping of colormap name to `title` and `description`, returned in the `/colorMaps` list. Defaults to `{}`.
 
 ```python
 from fastapi import FastAPI

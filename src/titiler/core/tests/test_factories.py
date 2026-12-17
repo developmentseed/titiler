@@ -1607,6 +1607,32 @@ def test_colormap_factory():
     response = client.get("/colorMaps/yo")
     assert response.status_code == 422
 
+    # No metadata configured: title/description are omitted
+    response = client.get("/colorMaps")
+    viridis = next(cm for cm in response.json()["colormaps"] if cm["id"] == "viridis")
+    assert "title" not in viridis
+    assert "description" not in viridis
+
+    cmaps_with_metadata = ColorMapFactory(
+        supported_colormaps=default_cmap,
+        colormaps_metadata={
+            "viridis": {"title": "Viridis", "description": "Perceptually uniform"},
+            "magma": {"title": "Magma"},
+        },
+    )
+    app_with_metadata = FastAPI()
+    app_with_metadata.include_router(cmaps_with_metadata.router)
+    client_with_metadata = TestClient(app_with_metadata)
+
+    response = client_with_metadata.get("/colorMaps")
+    assert response.status_code == 200
+    colormaps = {cm["id"]: cm for cm in response.json()["colormaps"]}
+    assert colormaps["viridis"]["title"] == "Viridis"
+    assert colormaps["viridis"]["description"] == "Perceptually uniform"
+    assert colormaps["magma"]["title"] == "Magma"
+    assert "description" not in colormaps["magma"]
+    assert "title" not in colormaps["inferno"]
+
     response = client.get("/colorMaps/viridis", params={"f": "png"})
     assert response.status_code == 200
     meta = parse_img(response.content)
