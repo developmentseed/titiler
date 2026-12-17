@@ -84,13 +84,34 @@ Default: not set.
 
 ### Setting a config variable
 
-GDAL configuration is modified using environment variables. Thus in order to
-change a setting, you'll need to set environment variables through your
-deployment mechanism. For example, in order to test locally you'd set an
-environment variable in bash:
+Use environment variables to set GDAL defaults for the deployment.
 
 ```bash
 export GDAL_HTTP_MULTIPLEX=YES
+```
+
+Use the factory's `environment_dependency` to set GDAL options for each request.
+This example lets STAC readers find external `.ovr` files.
+
+```python
+from rio_tiler.io import STACReader
+from titiler.core.factory import MultiBaseTilerFactory
+
+stac = MultiBaseTilerFactory(
+    reader=STACReader,
+    environment_dependency=lambda: {"GDAL_DISABLE_READDIR_ON_OPEN": "FALSE"},
+)
+```
+
+rio-tiler forwards the request's Rasterio environment to its STAC and mosaic
+workers. If a custom reader uses its own thread pool, call
+`rio_tiler.utils.inherit_rasterio_env` in the request thread while the environment
+is active. The wrapper captures the current settings for the worker.
+
+```python
+from rio_tiler.utils import inherit_rasterio_env
+
+future = executor.submit(inherit_rasterio_env(read_asset), asset)
 ```
 
 ### Available configuration settings

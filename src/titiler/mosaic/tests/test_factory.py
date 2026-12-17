@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from contextlib import contextmanager
 from dataclasses import dataclass
 from io import BytesIO
+from threading import current_thread
 from typing import Annotated, Any
 from unittest.mock import patch
 
@@ -20,6 +21,8 @@ from cogeo_mosaic.mosaic import MosaicJSON
 from fastapi import FastAPI, Query
 from owslib.wmts import WebMapTileService
 from rasterio.crs import CRS
+from rasterio.env import get_gdal_config
+from rio_tiler.io import Reader
 from rio_tiler.mosaic.methods import PixelSelectionMethod
 from rio_tiler.utils import CRS_to_urn
 from starlette.testclient import TestClient
@@ -483,6 +486,40 @@ def test_MosaicTilerFactory():
         meta = parse_img(response.content)
         assert meta["width"] == 150
         assert meta["height"] == 50
+
+
+@patch("titiler.mosaic.factory.MOSAIC_THREADS", new=2)
+def test_MosaicTilerFactory_WithGdalEnv():
+    """Mosaic workers inherit the request's GDAL options before opening datasets."""
+    observed = {}
+
+    def backend(path, **kwargs):
+        kwargs["reader_options"]["request_thread"] = current_thread()
+        return FileBackend(path, **kwargs)
+
+    def read_asset(path, request_thread, **kwargs):
+        assert current_thread() is not request_thread
+        observed[path] = get_gdal_config("GDAL_INGESTED_BYTES_AT_OPEN")
+        return Reader(path, **kwargs)
+
+    def gdal_env(header_size: int):
+        return {"GDAL_INGESTED_BYTES_AT_OPEN": header_size}
+
+    mosaic = MosaicTilerFactory(
+        backend=backend,
+        dataset_reader=read_asset,
+        environment_dependency=gdal_env,
+    )
+    app = FastAPI()
+    app.include_router(mosaic.router)
+
+    with tmpmosaic() as mosaic_file, TestClient(app) as client:
+        for size in (32768, 65536):
+            response = client.get(
+                "/point/-73,45", params={"url": mosaic_file, "header_size": size}
+            )
+            assert response.status_code == 200
+            assert observed == dict.fromkeys(assets, size)
 
 
 @dataclass

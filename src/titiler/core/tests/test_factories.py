@@ -8,6 +8,7 @@ import warnings
 from dataclasses import dataclass
 from enum import Enum
 from io import BytesIO
+from threading import current_thread
 from typing import Annotated, Dict, Optional, Sequence, Type
 from unittest.mock import patch
 from urllib.parse import quote, urlencode
@@ -1301,6 +1302,39 @@ def test_TilerFactory_WithGdalEnv():
             f"/info?url={DATA_DIR}/non_cog.tif&disable_read=empty_dir"
         )
         assert not response.json()["overviews"]
+
+
+def test_MultiBaseTilerFactory_WithGdalEnv():
+    """STAC worker threads respect the request's external overview setting."""
+
+    class LocalSTACReader(STACReader):
+        def info(self, **kwargs):
+            request_thread = current_thread()
+
+            def read_asset(path, **options):
+                assert current_thread() is not request_thread
+                return Reader(f"{DATA_DIR}/non_cog.tif", **options)
+
+            self.reader = read_asset
+            return super().info(threads=2, **kwargs)
+
+    def gdal_env(readdir: str):
+        return {"GDAL_DISABLE_READDIR_ON_OPEN": readdir}
+
+    stac = MultiBaseTilerFactory(
+        reader=LocalSTACReader, environment_dependency=gdal_env
+    )
+    app = FastAPI()
+    app.include_router(stac.router)
+    params = {"url": f"{DATA_DIR}/item.json", "assets": "B01"}
+
+    with TestClient(app) as client:
+        response = client.get("/info", params={**params, "readdir": "FALSE"})
+        assert response.json()["B01"]["overviews"]
+
+        with pytest.warns(NoOverviewWarning):
+            response = client.get("/info", params={**params, "readdir": "EMPTY_DIR"})
+        assert not response.json()["B01"]["overviews"]
 
 
 def test_algorithm():
