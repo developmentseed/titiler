@@ -351,8 +351,12 @@ class TilerFactory(TiTilerFactory):
             with self.reader(src_path, tms=tms, **reader_params) as src_dst:
                 return {
                     "bounds": src_dst.geographic_bounds,
-                    "minzoom": minzoom if minzoom is not None else src_dst.minzoom,
-                    "maxzoom": maxzoom if maxzoom is not None else src_dst.maxzoom,
+                    "minzoom": minzoom
+                    if minzoom is not None
+                    else src_dst.get_minzoom(),
+                    "maxzoom": maxzoom
+                    if maxzoom is not None
+                    else src_dst.get_maxzoom(),
                     "tiles": [tiles_url],
                 }
 

@@ -18,6 +18,11 @@ class _Min(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Min."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.min(img.array, axis=0, keepdims=True),
             assets=img.assets,
@@ -39,6 +44,11 @@ class _Max(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Max."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.max(img.array, axis=0, keepdims=True),
             assets=img.assets,
@@ -61,6 +71,11 @@ class _Median(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Median."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.median(img.array, axis=0, keepdims=True),
             assets=img.assets,
@@ -83,6 +98,11 @@ class _Mean(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Mean."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.mean(img.array, axis=0, keepdims=True),
             assets=img.assets,
@@ -105,6 +125,11 @@ class _Std(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Stddev."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.std(img.array, axis=0, keepdims=True, ddof=1),
             assets=img.assets,
@@ -127,6 +152,11 @@ class _Var(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Variance."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.var(img.array, axis=0, keepdims=True, ddof=1),
             assets=img.assets,
@@ -148,6 +178,11 @@ class _Sum(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Return Min."""
+        if img.is_nd:
+            raise ValueError(
+                f"Image must not be N-dimensional, got {img.array.shape} shape."
+            )
+
         return ImageData(
             numpy.ma.sum(img.array, axis=0, keepdims=True),
             assets=img.assets,

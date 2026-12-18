@@ -31,9 +31,8 @@ from rio_tiler.types import ColorMapType
 from rio_tiler.utils import CRS_to_uri
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, Response
-from starlette.routing import Match, NoMatchFound
+from starlette.routing import Match, NoMatchFound, compile_path, replace_params
 from starlette.routing import Route as APIRoute
-from starlette.routing import compile_path, replace_params
 from starlette.templating import Jinja2Templates
 
 from titiler.core.algorithm import (
@@ -722,6 +721,7 @@ class TilerFactory(BaseFactory):
                 int | None,
                 Query(description="Overwrite default maxzoom."),
             ] = None,
+            layer_params=Depends(self.layer_dependency),
             f: Annotated[
                 Literal["html", "json"] | None,
                 Query(
@@ -736,8 +736,16 @@ class TilerFactory(BaseFactory):
                     src_path, tms=tms, **reader_params.as_dict()
                 ) as src_dst:
                     bounds = src_dst.get_geographic_bounds(tms.rasterio_geographic_crs)
-                    minzoom = minzoom if minzoom is not None else src_dst.minzoom
-                    maxzoom = maxzoom if maxzoom is not None else src_dst.maxzoom
+                    minzoom = (
+                        minzoom
+                        if minzoom is not None
+                        else src_dst.get_minzoom(**layer_params.as_dict())
+                    )
+                    maxzoom = (
+                        maxzoom
+                        if maxzoom is not None
+                        else src_dst.get_maxzoom(**layer_params.as_dict())
+                    )
 
                     collection_bbox = {
                         "lowerLeft": [bounds[0], bounds[1]],
@@ -1025,12 +1033,22 @@ class TilerFactory(BaseFactory):
                 with self.reader(
                     src_path, tms=tms, **reader_params.as_dict()
                 ) as src_dst:
+                    bounds = src_dst.get_geographic_bounds(tms.rasterio_geographic_crs)
+                    minzoom = (
+                        minzoom
+                        if minzoom is not None
+                        else src_dst.get_minzoom(**layer_params.as_dict())
+                    )
+                    maxzoom = (
+                        maxzoom
+                        if maxzoom is not None
+                        else src_dst.get_maxzoom(**layer_params.as_dict())
+                    )
+
                     body = {
-                        "bounds": src_dst.get_geographic_bounds(
-                            tms.rasterio_geographic_crs
-                        ),
-                        "minzoom": minzoom if minzoom is not None else src_dst.minzoom,
-                        "maxzoom": maxzoom if maxzoom is not None else src_dst.maxzoom,
+                        "bounds": bounds,
+                        "minzoom": minzoom,
+                        "maxzoom": maxzoom,
                         "tiles": [tiles_url],
                         "attribution": os.environ.get("TITILER_DEFAULT_ATTRIBUTION"),
                     }

@@ -17,9 +17,9 @@ class ToGrayScale(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """RGB to L."""
-        if img.count < 3:
+        if img.is_nd or img.array.shape[0] < 3:
             raise ValueError(
-                f"Cannot apply `grayscale` algorithm on image with {img.count} bands."
+                f"Cannot apply `grayscale` algorithm on image with {img.array.shape} shape."
             )
 
         arr = (
@@ -49,19 +49,20 @@ class ToBitonal(BaseAlgorithm):
 
     def __call__(self, img: ImageData) -> ImageData:
         """Image to Bitonal"""
-        if img.count == 3:
+        if img.is_nd or img.array.shape[0] not in (1, 3):
+            raise ValueError(
+                f"Cannot apply `bitonal` algorithm on image with {img.array.shape} shape."
+            )
+
+        if img.array.shape[0] == 3:
             # Convert to Grayscale
             arr = (
                 img.array[0] * 299 / 1000
                 + img.array[1] * 587 / 1000
                 + img.array[2] * 114 / 1000
             )
-        elif img.count == 1:
+        elif img.array.shape[0] == 1:
             arr = img.array
-        else:
-            raise ValueError(
-                f"Cannot apply `bitonal` algorithm on image with {img.count} bands."
-            )
 
         return ImageData(
             numpy.ma.where(arr > 127, 255, 0).astype("uint8"),
