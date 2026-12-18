@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797255661313,
+  "lastUpdate": 1797586477286,
   "repoUrl": "https://github.com/developmentseed/titiler",
   "entries": {
     "TiTiler performance Benchmarks": [
@@ -32416,6 +32416,70 @@ window.BENCHMARK_DATA = {
           {
             "name": "WGS1984Quad longest_transaction",
             "value": 0.04,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "7872563+kafitzgerald@users.noreply.github.com",
+            "name": "Katelyn FitzGerald",
+            "username": "kafitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "831ce67c1b64a3c3c5cd447fc2ddd0d19f7ee258",
+          "message": "feat: add colormaps metadata (title and description) (#1619)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\nCo-authored-by: vincentsarago <vincent.sarago@gmail.com>",
+          "timestamp": "2026-12-18T10:33:00+01:00",
+          "tree_id": "5c1219e6c173182d15a9901646eed832c947dc11",
+          "url": "https://github.com/developmentseed/titiler/commit/831ce67c1b64a3c3c5cd447fc2ddd0d19f7ee258"
+        },
+        "date": 1797586475982,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "WebMercator elapsed_time",
+            "value": 1.48,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator data_transferred",
+            "value": 5.29,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WebMercator response_time",
+            "value": 0.0148,
+            "unit": "s"
+          },
+          {
+            "name": "WebMercator longest_transaction",
+            "value": 0.1,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad elapsed_time",
+            "value": 1.99,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad data_transferred",
+            "value": 5.34,
+            "unit": "Megabytes"
+          },
+          {
+            "name": "WGS1984Quad response_time",
+            "value": 0.0199,
+            "unit": "s"
+          },
+          {
+            "name": "WGS1984Quad longest_transaction",
+            "value": 0.03,
             "unit": "s"
           }
         ]
