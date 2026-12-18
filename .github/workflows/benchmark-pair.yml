@@ -1,0 +1,79 @@
+name: Paired benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare TiTiler revisions
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: developmentseed/titiler
+          ref: main
+          path: baseline
+          persist-credentials: false
+      - name: Check out the selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Install benchmark tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes siege jq
+      - name: Benchmark both revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          export BENCHMARK_DATA_DIR="$GITHUB_WORKSPACE/baseline/.github/data"
+          output="$GITHUB_WORKSPACE/paired-benchmark"
+          mkdir -p "$output"
+          override="$RUNNER_TEMP/benchmark-data.yml"
+          cat > "$override" <<'YAML'
+          services:
+            benchmark:
+              volumes:
+                - "${BENCHMARK_DATA_DIR:?}:/data:ro"
+          YAML
+
+          for revision in baseline candidate; do
+            (
+              cd "$GITHUB_WORKSPACE/$revision"
+              compose=(-p "titiler-benchmark-$revision" -f docker-compose.yml -f "$override")
+              trap 'status=$?; docker compose "${compose[@]}" down || exit 1; exit "$status"' EXIT
+              docker compose "${compose[@]}" up -d --build benchmark
+              curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 http://localhost:8000/healthz
+
+              git rev-parse HEAD > "$output/$revision.sha"
+              for matrix in WebMercator WGS1984Quad; do
+                urls=urls.txt
+                if [[ "$matrix" == WGS1984Quad ]]; then
+                  urls=urls_wgs84.txt
+                fi
+                siege --file "$BENCHMARK_DATA_DIR/$urls" -b -c 1 -r 100 --json-output 2>&1 |
+                  jq --exit-status '
+                    if (.transactions <= 0 or .failed_transactions != 0) then
+                      error("benchmark did not complete successfully")
+                    else
+                      . + {mean_response_time: (.elapsed_time / .transactions)}
+                    end
+                  ' > "$output/$revision-$matrix.json"
+              done
+            )
+          done
+      - name: Upload paired measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paired-benchmark
+          path: paired-benchmark/
+          if-no-files-found: error
