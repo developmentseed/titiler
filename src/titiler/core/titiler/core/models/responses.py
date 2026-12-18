@@ -52,6 +52,7 @@ class ColorMapRef(BaseModel):
 
     id: str
     title: str | None = None
+    description: str | None = None
     links: list[Link]
 
 

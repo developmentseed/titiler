@@ -7,7 +7,7 @@ import logging
 import os
 import warnings
 from collections.abc import Callable, Sequence
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 from urllib.parse import urlencode
 
 import jinja2
@@ -2069,12 +2069,22 @@ class AlgorithmFactory(BaseFactory):
             return data
 
 
+class ColorMapMetadata(TypedDict):
+    """ColorMap metadata."""
+
+    title: NotRequired[str | None]
+    description: NotRequired[str | None]
+
+
 @define(kw_only=True)
 class ColorMapFactory(BaseFactory):
     """Colormap endpoints Factory."""
 
     # Supported colormaps
     supported_colormaps: ColorMaps = default_cmap
+
+    # Optional title/description for each colormap, keyed by colormap name
+    colormaps_metadata: dict[str, ColorMapMetadata] = field(factory=dict)
 
     def _image_from_colormap(
         self,
@@ -2159,6 +2169,12 @@ class ColorMapFactory(BaseFactory):
                 colormaps=[
                     {  # type: ignore
                         "id": cmap_name,
+                        "title": self.colormaps_metadata.get(cmap_name, {}).get(
+                            "title"
+                        ),
+                        "description": self.colormaps_metadata.get(cmap_name, {}).get(
+                            "description"
+                        ),
                         "links": [
                             {
                                 "href": self.url_for(
@@ -2293,10 +2309,20 @@ class ColorMapFactory(BaseFactory):
                 img = self._image_from_colormap(cmap, orientation="vertical")
                 content = img.render(img_format="PNG", colormap=cmap)
 
+                title = self.colormaps_metadata.get(colorMapId, {}).get(
+                    "title", colorMapId
+                )
+                description = self.colormaps_metadata.get(colorMapId, {}).get(
+                    "description", ""
+                )
                 return create_html_response(
                     request,
-                    base64.b64encode(content).decode(),
-                    title=colorMapId,
+                    {
+                        "image": base64.b64encode(content).decode(),
+                        "title": title,
+                        "description": description,
+                    },
+                    title=title,
                     template_name="colormap",
                     templates=self.templates,
                 )
