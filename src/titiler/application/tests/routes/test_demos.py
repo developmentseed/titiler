@@ -7,6 +7,9 @@ def test_cog_viewer(app):
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/html; charset=utf-8"
     assert response.headers["content-encoding"] == "gzip"
+    assert "const validate_endpoint = 'http://testserver/cog/validate'" in response.text
+    assert "id='btn-metadata-toggle'" in response.text
+    assert "id='metadata-panel'" in response.text
 
 
 def test_stac_viewer(app):

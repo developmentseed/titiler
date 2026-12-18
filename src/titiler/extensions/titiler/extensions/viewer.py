@@ -4,6 +4,7 @@ import jinja2
 from attrs import define
 from starlette.requests import Request
 from starlette.responses import HTMLResponse
+from starlette.routing import NoMatchFound
 from starlette.templating import Jinja2Templates
 
 from titiler.core.factory import FactoryExtension, TilerFactory
@@ -31,6 +32,11 @@ class cogViewerExtension(FactoryExtension):
         )
         def cog_viewer(request: Request):
             """COG Viewer."""
+            try:
+                validate_endpoint = factory.url_for(request, "validate")
+            except NoMatchFound:
+                validate_endpoint = None
+
             return self.templates.TemplateResponse(
                 request,
                 name="cog_viewer.html",
@@ -40,6 +46,7 @@ class cogViewerExtension(FactoryExtension):
                     ),
                     "info_endpoint": factory.url_for(request, "info_geojson"),
                     "statistics_endpoint": factory.url_for(request, "statistics"),
+                    "validate_endpoint": validate_endpoint,
                     "viewer_enabled": getattr(factory, "add_viewer", False),
                 },
                 media_type="text/html",
