@@ -31,6 +31,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes siege jq
+          siege -C
       - name: Benchmark both revisions
         shell: bash
         run: |
