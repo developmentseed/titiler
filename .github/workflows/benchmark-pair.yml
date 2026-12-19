@@ -52,7 +52,7 @@ jobs:
               compose=(-p "titiler-benchmark-$revision" -f docker-compose.yml -f "$override")
               trap 'status=$?; docker compose "${compose[@]}" down || exit 1; exit "$status"' EXIT
               docker compose "${compose[@]}" up -d --build benchmark
-              curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 http://localhost:8000/healthz
+              curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-all-errors --retry-delay 2 http://localhost:8000/healthz
 
               git rev-parse HEAD > "$output/$revision.sha"
               for matrix in WebMercator WGS1984Quad; do
