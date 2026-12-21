@@ -12,6 +12,7 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -39,6 +40,8 @@ jobs:
           export BENCHMARK_DATA_DIR="$GITHUB_WORKSPACE/baseline/.github/data"
           output="$GITHUB_WORKSPACE/paired-benchmark"
           mkdir -p "$output"
+          metrics="$output/metrics.jsonl"
+          : > "$metrics"
           override="$RUNNER_TEMP/benchmark-data.yml"
           cat > "$override" <<'YAML'
           services:
@@ -61,17 +64,42 @@ jobs:
                 if [[ "$matrix" == WGS1984Quad ]]; then
                   urls=urls_wgs84.txt
                 fi
-                siege --file "$BENCHMARK_DATA_DIR/$urls" -b -c 1 -r 100 --json-output 2>&1 |
-                  jq --exit-status '
-                    if (.transactions <= 0 or .failed_transactions != 0) then
-                      error("benchmark did not complete successfully")
-                    else
-                      . + {mean_response_time: (.elapsed_time / .transactions)}
-                    end
-                  ' > "$output/$revision-$matrix.json"
+                "$GITHUB_WORKSPACE/candidate/.github/scripts/run-benchmark.sh" \
+                  "$BENCHMARK_DATA_DIR/$urls" \
+                  "$revision $matrix" \
+                  "$output/$revision-$matrix.json" \
+                  "$metrics"
               done
             )
           done
+      - name: Compare paired measurements
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "| Metric | Baseline | Candidate | Candidate / baseline |"
+            echo "| --- | ---: | ---: | ---: |"
+            for matrix in WebMercator WGS1984Quad; do
+              for metric in elapsed_time data_transferred response_time longest_transaction; do
+                unit=s
+                if [[ "$metric" == data_transferred ]]; then
+                  unit=MB
+                fi
+                jq --null-input --raw-output \
+                  --arg matrix "$matrix" \
+                  --arg metric "$metric" \
+                  --arg unit "$unit" \
+                  --slurpfile baseline "paired-benchmark/baseline-$matrix.json" \
+                  --slurpfile candidate "paired-benchmark/candidate-$matrix.json" '
+                    def ratio:
+                      if $baseline[0][$metric] == 0 then "n/a"
+                      else ((($candidate[0][$metric] / $baseline[0][$metric]) * 1000 | round) / 1000 | tostring) + "x"
+                      end;
+                    "| \($matrix) \($metric) | \($baseline[0][$metric]) \($unit) | \($candidate[0][$metric]) \($unit) | \(ratio) |"
+                  '
+              done
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload paired measurements
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
