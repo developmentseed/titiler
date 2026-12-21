@@ -14,7 +14,10 @@ ENV PYTHONUNBUFFERED=1
 #              Wolfi ships no /usr/share/zoneinfo, curl is for in-pod debugging.
 RUN apk add --no-cache \
       python-${PYTHON_VERSION} \
-      libstdc++ bash tzdata curl libexpat1
+      libstdc++ bash tzdata curl libexpat1 
+      
+# TODO: remove when no longer needed for building dependencies
+RUN apk add --no-cache git
 
 # uv as a pass-through stage rather than a direct COPY --from=<image>:
 # Dependabot only parses FROM lines (dependabot/dependabot-core#5103), so this

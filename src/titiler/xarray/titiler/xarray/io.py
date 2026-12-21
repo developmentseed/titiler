@@ -235,7 +235,7 @@ def get_variable(
 
     # Make sure we have a valid CRS
     crs = da.rio.crs or "epsg:4326"
-    da = da.rio.write_crs(crs)
+    da = da.rio.write_crs(crs)  # type: ignore [assignment]
 
     if crs == "epsg:4326" and (da.x > 180).any():
         # Adjust the longitude coordinates to the -180 to 180 range
