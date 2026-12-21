@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 2.6.0 (2026-12-21)
+
+## What's Changed
+* ci: require a patched uv version in CI by @agustin18 in https://github.com/developmentseed/titiler/pull/1607
+* chore(deps): bump the all group in /dockerfiles with 2 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1604
+* ci(deps): bump the all group with 3 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1605
+* chore(deps): bump ipython from 9.18.1 to 9.19.1 in the all group by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1606
+* chore(deps): bump filelock from 4.2.6 to 4.3.0 by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1608
+* chore: upgrade rio-tiler version and update docs by @vincentsarago in https://github.com/developmentseed/titiler/pull/1610
+* chore(deps): bump the all group in /dockerfiles with 2 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1616
+* ci(deps): bump the all group with 2 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1617
+* ci: set top-level permissions and align deploy action ref comment by @dineshjingar2001 in https://github.com/developmentseed/titiler/pull/1615
+* feat: add colormaps metadata (title and description) by @kafitzgerald in https://github.com/developmentseed/titiler/pull/1619
+* ci(deps): bump the all group with 3 updates by @dependabot[bot] in https://github.com/developmentseed/titiler/pull/1623
+
+## New Contributors
+* @dineshjingar2001 made their first contribution in https://github.com/developmentseed/titiler/pull/1615
+* @kafitzgerald made their first contribution in https://github.com/developmentseed/titiler/pull/1619
+
+**Full Changelog**: https://github.com/developmentseed/titiler/compare/2.5.1...2.6.0
+
 ## 2.5.1 (2026-12-04)
 
 ## What's Changed
