@@ -41,19 +41,11 @@ jobs:
 
       - name: Run siege (WebMercator TMS)
         run: |
-          siege --file .github/data/urls.txt -b -c 1 -r 100 --json-output 2>&1 | jq -c > results.json
-          echo "Benchmark Results"
-          cat results.json | jq
-          echo "Parse Results"
-          cat results.json | jq '{"name": "WebMercator elapsed_time", "unit": "s", "value": .elapsed_time}, {"name": "WebMercator data_transferred", "unit": "Megabytes", "value": .data_transferred}, {"name": "WebMercator response_time", "unit": "s", "value": (.elapsed_time / .transactions)}, {"name": "WebMercator longest_transaction", "unit": "s", "value": .longest_transaction}' > output.json
+          .github/scripts/benchmark.py run .github/data/urls.txt WebMercator output.json
 
       - name: Run siege (WGS1984Quad TMS)
         run: |
-          siege --file .github/data/urls_wgs84.txt -b -c 1 -r 100 --json-output 2>&1 | jq -c > results.json
-          echo "Benchmark Results"
-          cat results.json | jq
-          echo "Parse Results"
-          cat results.json | jq '{"name": "WGS1984Quad elapsed_time", "unit": "s", "value": .elapsed_time}, {"name": "WGS1984Quad data_transferred", "unit": "Megabytes", "value": .data_transferred}, {"name": "WGS1984Quad response_time", "unit": "s", "value": (.elapsed_time / .transactions)}, {"name": "WGS1984Quad longest_transaction", "unit": "s", "value": .longest_transaction}' >> output.json
+          .github/scripts/benchmark.py run .github/data/urls_wgs84.txt WGS1984Quad output.json
 
       - name: Stop containers
         if: always()
