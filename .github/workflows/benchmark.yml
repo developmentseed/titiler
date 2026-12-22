@@ -41,11 +41,11 @@ jobs:
 
       - name: Run siege (WebMercator TMS)
         run: |
-          .github/scripts/run-benchmark.sh .github/data/urls.txt WebMercator results.json output.json
+          .github/scripts/benchmark.py run .github/data/urls.txt WebMercator output.json
 
       - name: Run siege (WGS1984Quad TMS)
         run: |
-          .github/scripts/run-benchmark.sh .github/data/urls_wgs84.txt WGS1984Quad results.json output.json
+          .github/scripts/benchmark.py run .github/data/urls_wgs84.txt WGS1984Quad output.json
 
       - name: Stop containers
         if: always()
