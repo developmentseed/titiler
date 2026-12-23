@@ -6,7 +6,8 @@ from typing import Annotated, Literal
 
 import attr
 from fastapi import HTTPException, Query
-from pydantic import BeforeValidator, ValidationError
+from pydantic import BeforeValidator, Field, ValidationError
+from rio_tiler.models import ImageData
 
 from titiler.core.algorithm.base import (  # noqa
     AlgorithmMetadata,
@@ -42,6 +43,48 @@ default_algorithms: dict[str, type[BaseAlgorithm]] = {
 }
 
 
+class _AlgorithmChain(BaseAlgorithm):
+    """Apply each algorithm to the result of the previous step."""
+
+    steps: list[BaseAlgorithm]
+
+    def __call__(self, img: ImageData) -> ImageData:
+        """Process an image in request order."""
+        for index, step in enumerate(self.steps, start=1):
+            # Custom subclasses can accept different inputs than the built-ins.
+            requirement = None
+            if type(step) is ToGrayScale and img.count < 3:
+                requirement = "grayscale requires at least 3 bands"
+            elif type(step) is NormalizedIndex and img.count < 2:
+                requirement = "normalizedIndex requires at least 2 bands"
+            elif type(step) is ToBitonal and img.count not in (1, 3):
+                requirement = "bitonal requires 1 or 3 bands"
+            elif type(step) is Contours and img.count != 1:
+                requirement = "contours requires 1 band"
+
+            if requirement:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"At step {index}, {requirement} but received {img.count}.",
+                )
+
+            if type(step) is Slope or type(step) is HillShade:
+                # Gradients need two samples per axis and cropping must leave a pixel.
+                minimum = max(2, 2 * step.buffer + 1)
+                if min(img.width, img.height) < minimum:
+                    name = type(step).__name__.lower()
+                    raise HTTPException(
+                        status_code=400,
+                        detail=(
+                            f"At step {index}, {name} requires at least "
+                            f"{minimum}x{minimum} pixels but received {img.width}x{img.height}."
+                        ),
+                    )
+
+            img = step(img)
+        return img
+
+
 @attr.s(frozen=True)
 class Algorithms:
     """Algorithms."""
@@ -71,31 +114,70 @@ class Algorithms:
 
         return Algorithms({**self.data, **algorithms})  # type: ignore [dict-item]
 
+    def _create_step(self, value: str, params: str | None) -> BaseAlgorithm:
+        """Resolve a registered name before interpreting inline parameters."""
+        name = value
+        if value not in self.data:
+            name, _, params = value.partition("|")
+            if name not in self.data:
+                raise HTTPException(
+                    status_code=422, detail=f"Unknown algorithm: {name}"
+                )
+
+        try:
+            kwargs = json.loads(params) if params is not None else {}
+            if not isinstance(kwargs, dict):
+                raise ValueError
+        except (ValueError, RecursionError) as e:
+            raise HTTPException(
+                status_code=422, detail="Algorithm parameters must be a JSON object."
+            ) from e
+
+        try:
+            return self.get(name)(**kwargs)
+        except ValidationError as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+
     @property
     def dependency(self):
         """FastAPI PostProcess dependency."""
 
         def post_process(
             algorithm: Annotated[
-                Literal[tuple(self.data.keys())],
-                Query(description="Algorithm name"),
+                list[
+                    Literal[tuple(self.data.keys())]
+                    | Annotated[str, Field(pattern=r"^[^|]+\|")]
+                ]
+                | None,
+                Query(
+                    description="Repeat in execution order. Append | and a JSON object to a name to set parameters for that step."
+                ),
             ] = None,
             algorithm_params: Annotated[
                 str | None,
                 BeforeValidator(validate_json),
-                Query(description="Algorithm parameter"),
+                Query(
+                    description="JSON parameters for a single algorithm without inline parameters."
+                ),
             ] = None,
         ) -> BaseAlgorithm | None:
             """Data Post-Processing options."""
-            kwargs = json.loads(algorithm_params) if algorithm_params else {}
-            if algorithm:
-                try:
-                    return self.get(algorithm)(**kwargs)
+            if not algorithm:
+                return None
 
-                except ValidationError as e:
-                    raise HTTPException(status_code=400, detail=str(e)) from e
+            if isinstance(algorithm, str):
+                algorithm = [algorithm]
 
-            return None
+            if algorithm_params is not None and (
+                len(algorithm) != 1 or algorithm[0] not in self.data
+            ):
+                raise HTTPException(
+                    status_code=422,
+                    detail="algorithm_params requires a single algorithm without inline parameters.",
+                )
+
+            steps = [self._create_step(value, algorithm_params) for value in algorithm]
+            return steps[0] if len(steps) == 1 else _AlgorithmChain(steps=steps)
 
         return post_process
 

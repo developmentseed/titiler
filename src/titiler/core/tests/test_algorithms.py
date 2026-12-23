@@ -39,6 +39,12 @@ def test_algo():
     # Add the `Multiply` algorithm to the default ones
     algorithms = default_algorithms.register({"multiply": Multiply})
 
+    single = algorithms.dependency(
+        algorithm="multiply", algorithm_params='{"factor":3}'
+    )
+    assert isinstance(single, Multiply)
+    assert single.factor == 3
+
     app = FastAPI()
 
     arr = numpy.random.randint(0, 3000, (3, 256, 256))
@@ -65,6 +71,35 @@ def test_algo():
         params={"algorithm": "multiply", "algorithm_params": json.dumps({"factor": 3})},
     )
     assert response.json() == arr.max().tolist() * 3
+
+
+def test_algorithm_chain():
+    """Apply registered algorithms in order with independent parameters."""
+    algorithms = default_algorithms.register({"multiply": Multiply})
+    app = FastAPI()
+
+    @app.get("/")
+    def main(algorithm=Depends(algorithms.dependency)):
+        """Process one pixel."""
+        img = ImageData(numpy.array([[[1.5]]]))
+        return algorithm(img).data.item()
+
+    client = TestClient(app)
+    triple = 'multiply|{"factor":3}'
+    double = 'multiply|{"factor":2}'
+    assert client.get("/", params={"algorithm": [triple, "floor"]}).json() == 4
+    assert client.get("/", params={"algorithm": ["floor", triple]}).json() == 3
+    assert client.get("/", params={"algorithm": [triple, double]}).json() == 9
+    assert client.get("/", params={"algorithm": [double, double]}).json() == 6
+
+    # The second multiply still requires its own factor.
+    response = client.get("/", params={"algorithm": [triple, "multiply"]})
+    assert response.status_code == 400
+
+    parameters = app.openapi()["paths"]["/"]["get"]["parameters"]
+    schema = next(p["schema"] for p in parameters if p["name"] == "algorithm")
+    array = next(s for s in schema["anyOf"] if s["type"] == "array")
+    assert any("multiply" in s.get("enum", []) for s in array["items"]["anyOf"])
 
 
 def test_terrain_algo():

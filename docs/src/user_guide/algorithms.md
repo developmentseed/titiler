@@ -44,6 +44,8 @@ httpx.get(
 <img width="300" src="https://user-images.githubusercontent.com/10407788/203507832-f92a87d3-d8d4-4f44-b3d8-e8989f3cc43b.jpeg"/>
 
 ```python
+import json
+
 import httpx2 as httpx
 
 # Pass algorithm parameter as a json string
@@ -51,7 +53,7 @@ httpx.get(
     "http://127.0.0.1:8081/cog/preview",
     params={
         "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2019_2573-1085/swissalti3d_2019_2573-1085_0.5_2056_5728.tif",
-        "algorithm": "contour",
+        "algorithm": "contours",
         "algorithm_params": json.dumps(
             {"minz": 1600, "maxz": 2100}
         ),  # algorithm params HAVE TO be provided as a JSON string
@@ -59,6 +61,28 @@ httpx.get(
 )
 ```
 <img width="300" src="https://user-images.githubusercontent.com/10407788/203510073-d9ff329a-d272-4c34-bf94-4841c68529fe.jpeg"/>
+
+#### Chaining algorithms
+
+Repeat the `algorithm` query parameter to run algorithms in order. Each step receives the image returned by the previous step. Append `|` and a JSON object to configure just that step, even when using the same algorithm more than once.
+
+Each `slope` or `hillshade` step needs at least two pixels per axis for its gradient and crops `buffer` pixels from each edge. If the input is too small or has an incompatible band count, the chain returns HTTP 400 with the step number.
+
+For example, this request computes a hillshade from an elevation raster and converts the result to black and white. The HTTP client encodes the list as two `algorithm` parameters.
+
+```python
+import httpx2 as httpx
+
+httpx.get(
+    "http://127.0.0.1:8081/cog/preview.png",
+    params={
+        "url": "/data/dem.tif",
+        "algorithm": ['hillshade|{"azimuth":315,"buffer":0}', "bitonal"],
+    },
+)
+```
+
+Use `algorithm_params` only with a single algorithm name. Combining it with repeated `algorithm` parameters or inline options returns HTTP 422. Custom names containing `|` cannot take inline options. Use `algorithm_params` to configure such a name in a single step.
 
 ### Create your own Algorithm
 
@@ -129,7 +153,7 @@ class Multiply(BaseAlgorithm):
 
 Using a Pydantic's `BaseModel` class to construct the custom algorithm enables two things **parametrization** and **type casting/validation**.
 
-If we look at the `Multiply` algorithm, we can see it needs a `factor` parameter. In TiTiler (in the post_process dependency) we will pass this parameter via query string (e.g `/preview.png?algo=multiply&algo_parameter={"factor":3}`) and pydantic will make sure we use the right types/values.
+The `Multiply` algorithm requires a `factor` parameter. For a single step, `algorithm=multiply&algorithm_params={"factor":3}` and `algorithm=multiply|{"factor":3}` are equivalent. This simplified example shows how Pydantic validates `algorithm_params` when the dependency creates a single algorithm.
 
 ```python
 # Available algorithm
@@ -175,7 +199,7 @@ endpoints = TilerFactory(process_dependency=PostProcessParams)
 
 ### Order of operation
 
-When creating a map tile (or other images), we will first apply the `algorithm`, then the `rescaling`, and finally the `color_formula`.
+When creating a map tile or other image, TiTiler runs all requested algorithms before `rescaling` and `color_formula`.
 
 ```python
 with reader(url as src_dst:
