@@ -278,6 +278,24 @@ def test_TilerFactory():
     assert response.json()["tilejson"]
     assert "tilesize=256" in response.json()["tiles"][0]
 
+    # Follow the TileJSON URL. Grayscale needs the RGB result of terrarium.
+    steps = ['terrarium|{"nodata_height":0}', "grayscale"]
+    response = client.get(
+        "/WebMercatorQuad/tilejson.json",
+        params={
+            "url": f"{DATA_DIR}/cog.tif",
+            "algorithm": steps,
+            "tile_format": "tif",
+            "return_mask": False,
+        },
+    )
+    assert response.status_code == 200
+    tile = response.json()["tiles"][0]
+    assert httpx.URL(tile).params.get_list("algorithm") == steps
+    response = client.get(tile.format(z=8, x=87, y=48))
+    assert response.status_code == 200
+    assert parse_img(response.content)["count"] == 1
+
     response = client.get(f"/WorldCRS84Quad/tilejson.json?url={DATA_DIR}/cog.tif")
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/json"
@@ -700,6 +718,70 @@ def test_TilerFactory():
     assert len(resp["tileMatrixSetLimits"]) == 2
     assert resp["tileMatrixSetLimits"][0]["tileMatrix"] == "5"
     assert resp["tileMatrixSetLimits"][1]["tileMatrix"] == "6"
+
+
+@pytest.mark.parametrize(
+    "steps,bidx,expected_status",
+    [
+        (["grayscale", "grayscale"], [1, 2, 3], 400),
+        (["bitonal", "normalizedIndex"], [1, 2, 3], 400),
+        (["cast", "bitonal"], [1, 2], 400),
+        (["cast", "contours"], [1, 2, 3], 400),
+        (["cast", "normalizedIndex"], [1, 2, 3], 200),
+        (["cast", "grayscale", "bitonal"], [1, 2, 3, 1], 200),
+        (["cast", "bitonal"], [1, 2, 3], 200),
+    ],
+)
+def test_algorithm_chain_bands(steps, bidx, expected_status):
+    """Check each step against the actual output of the preceding algorithm."""
+    app = FastAPI()
+    app.include_router(TilerFactory().router)
+    client = TestClient(app, raise_server_exceptions=False)
+    response = client.get(
+        "/preview.tif",
+        params={
+            "url": f"{DATA_DIR}/TCI.tif",
+            "algorithm": steps,
+            "bidx": bidx,
+            "max_size": 64,
+        },
+    )
+    assert response.status_code == expected_status
+    if expected_status == 400:
+        detail = response.json()["detail"]
+        assert "step 2" in detail
+        assert steps[1] in detail
+
+
+@pytest.mark.parametrize(
+    "size,steps,output_size",
+    [
+        (7, ["slope", "hillshade"], None),
+        (12, ["hillshade", "slope"], None),
+        (13, ["slope", "hillshade"], 1),
+        (7, ["slope", 'hillshade|{"buffer":0}'], None),
+        (8, ["slope", 'hillshade|{"buffer":0}'], 2),
+        (7, ["slope", "bitonal"], 1),
+    ],
+)
+def test_algorithm_chain_dimensions(size, steps, output_size):
+    """Allow small outputs when the next step can process them."""
+    app = FastAPI()
+    app.include_router(TilerFactory().router)
+    client = TestClient(app, raise_server_exceptions=False)
+    response = client.get(
+        "/preview.tif",
+        params={"url": f"{DATA_DIR}/dem.tif", "algorithm": steps, "max_size": size},
+    )
+    if output_size is None:
+        assert response.status_code == 400
+        detail = response.json()["detail"]
+        assert "step 2" in detail
+        assert steps[1].partition("|")[0] in detail
+    else:
+        assert response.status_code == 200
+        meta = parse_img(response.content)
+        assert meta["width"] == meta["height"] == output_size
 
 
 @patch("rio_tiler.io.rasterio.rasterio")

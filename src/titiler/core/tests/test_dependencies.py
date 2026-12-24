@@ -411,6 +411,33 @@ def test_algo():
     assert response.json()["input_nbands"] == 1
 
     response = client.get(
+        "/", params={"algorithm": 'hillshade|{"azimuth":30,"title":"east|west"}'}
+    )
+    assert response.json()["azimuth"] == 30
+    assert response.json()["title"] == "east|west"
+
+    for step in (
+        "unknown",
+        "unknown|{}",
+        "hillshade|",
+        "hillshade|bad",
+        "hillshade|[]",
+    ):
+        response = client.get("/", params={"algorithm": [step, "floor"]})
+        assert response.status_code == 422
+
+    for steps in (["hillshade", "floor"], ['hillshade|{"azimuth":30}']):
+        response = client.get(
+            "/", params={"algorithm": steps, "algorithm_params": "{}"}
+        )
+        assert response.status_code == 422
+
+    response = client.get(
+        "/", params={"algorithm": "hillshade", "algorithm_params": "null"}
+    )
+    assert response.status_code == 422
+
+    response = client.get(
         "/",
         params={
             "algorithm_params": "invalid json",
