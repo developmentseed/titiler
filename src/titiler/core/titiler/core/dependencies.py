@@ -25,6 +25,7 @@ from titiler.core.validation import (
     validate_bbox,
     validate_color_formula,
     validate_crs,
+    validate_histogram_bins,
     validate_rescale,
 )
 
@@ -394,11 +395,12 @@ class HistogramParams(DefaultDependency):
 
     bins: Annotated[
         str | None,
+        BeforeValidator(validate_histogram_bins),
         Query(
             alias="histogram_bins",
             title="Histogram bins.",
             description="""
-Defines the number of equal-width bins in the given range (10, by default).
+Defines the number of equal-width bins in the given range (10 by default, 10,000 at most).
 
 If bins is a sequence (comma `,` delimited values), it defines a monotonically increasing array of bin edges, including the rightmost edge, allowing for non-uniform bin widths.
 

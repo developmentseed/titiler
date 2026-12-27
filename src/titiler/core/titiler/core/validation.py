@@ -7,6 +7,8 @@ from color_operations import parse_operations as parse_color_formula
 from geojson_pydantic.features import Feature, FeatureCollection
 from rasterio.crs import CRS
 
+MAX_HISTOGRAM_BINS = 10_000
+
 
 def validate_rescale(rescale_strs: list[str]) -> list[str]:
     """
@@ -114,6 +116,22 @@ def validate_bbox(bbox_str: str | None) -> str | None:
     ):
         return bbox_str
     raise ValueError("invalid bbox content")
+
+
+def validate_histogram_bins(bins_str: str | None) -> str | None:
+    """
+    Verify that a number of histogram bins is within the accepted limits.
+    :param bins_str: Caller-provided number of bins or comma-separated bin edges.
+    :type bins_str: str | None
+    :return: Caller-provided bins_str value if valid, otherwise an exception is raised.
+    :rtype: str | None
+    """
+    # Bin edges are not checked here, the client has to send each one of them.
+    if bins_str is None or not bins_str.isdecimal():
+        return bins_str
+    if not 1 <= int(bins_str) <= MAX_HISTOGRAM_BINS:
+        raise ValueError(f"histogram_bins must be between 1 and {MAX_HISTOGRAM_BINS}")
+    return bins_str
 
 
 def require_geojson_geometries(
