@@ -515,6 +515,21 @@ def test_histogram_params():
 
     response = client.get(
         "/",
+        params={"histogram_bins": "10000"},
+    )
+    assert response.status_code == 200
+    assert response.json()["bins"] == 10000
+
+    # out of limits, the last one is too long for `int()`
+    for bins in ["0", "10001", "1" * 5000]:
+        response = client.get(
+            "/",
+            params={"histogram_bins": bins},
+        )
+        assert response.status_code == 422
+
+    response = client.get(
+        "/",
     )
     assert response.status_code == 200
     assert response.json()["bins"] == 10
